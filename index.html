@@ -467,7 +467,8 @@ g.textContent='Pixel si è inceppato. Manda una foto di questa scritta: '+m+' (r
 ]</script>
 
 <script>
-{
+/* una funzione e non un semplice blocco { }: Safari 15 (iPad Air 2) nel blocco perde le variabili */
+(function(){
 'use strict';
 const ROBOT='Pixel';                 /* il nome del robottino: si cambia solo qui */
 const NS='http://www.w3.org/2000/svg';
@@ -1123,7 +1124,7 @@ if(canSpeak)try{
   try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
   fill();setTimeout(()=>{try{fill()}catch(e){}},800);
 }catch(e){console.warn('voce',e)}
-}
+})();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});/* se l'avvio era fallito, riparte da solo con la versione nuova */navigator.serviceWorker.addEventListener('controllerchange',()=>{if(document.querySelector('.aiuto'))location.reload()})}</script>
 </body>
