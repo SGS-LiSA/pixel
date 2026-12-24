@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();
+const h=fs.readFileSync(__dirname+'/../../index.html','utf8');const svg=h.match(/const ROBOT_SVG=`([\s\S]*?)`;/)[1].replace(/\$\{ROBOT\}/g,'Pixel');
+for(const n of [180,192,512]){const p=await b.newPage({viewport:{width:n,height:n}});await p.setContent(`<body style="margin:0;background:#ffc531;display:grid;place-items:center;height:100vh"><svg width="0" height="0" style="position:absolute"><linearGradient id="gBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9bfff"/><stop offset="1" stop-color="#8a7cf0"/></linearGradient></svg><div style="height:80vh;display:flex">${svg.replace('<svg ','<svg style="height:80vh;width:auto" ')}</div>`);await p.screenshot({path:`${__dirname}/../../icona-${n}.png`})}
+await b.close()})()

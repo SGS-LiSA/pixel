@@ -1,0 +1,432 @@
+/* =========================================================
+   Pezzi comuni delle tappe 5-10
+   ========================================================= */
+const TXT=(x,y,s,c,t,e='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${s}" fill="${c}" ${e}>${t}</text>`;
+/* va a capo da solo: il testo nei disegni SVG non lo fa */
+function wrap(t,n){const o=[];let r='';for(const w of t.split(' ')){if(r&&(r+' '+w).length>n){o.push(r);r=w}else r=r?r+' '+w:w}o.push(r);return o}
+const FACE={
+  ia:`<rect x="-20" y="-20" width="40" height="38" rx="12" fill="#7f8db0" stroke="#4d5a7c" stroke-width="3"/><rect x="-13" y="-11" width="26" height="19" rx="6" fill="#1f2a44"/><circle cx="-5" cy="-2" r="3" fill="#ffe066"/><circle cx="5" cy="-2" r="3" fill="#ffe066"/><path d="M0 -20 v-8" stroke="#4d5a7c" stroke-width="3"/><circle cy="-30" r="4" fill="#ffc531"/>`,
+  casa:`<path d="M-17 -22 h34 l5 40 q-22 8 -44 0z" fill="#dfe3ee" stroke="#8f98ad" stroke-width="3" stroke-linejoin="round"/><ellipse cy="-22" rx="17" ry="6" fill="#6ff2e1" stroke="#8f98ad" stroke-width="3"/><g fill="#8f98ad"><circle cx="-8" cy="-4" r="2"/><circle cx="0" cy="-4" r="2"/><circle cx="8" cy="-4" r="2"/><circle cx="-8" cy="5" r="2"/><circle cx="0" cy="5" r="2"/><circle cx="8" cy="5" r="2"/></g>`,
+  gioco:`<circle r="21" fill="#2fa36b" stroke="#1f7a4d" stroke-width="3"/><circle cx="-7" cy="-4" r="4" fill="#fff"/><circle cx="7" cy="-4" r="4" fill="#fff"/><circle cx="-6" cy="-4" r="2" fill="#1f2a44"/><circle cx="8" cy="-4" r="2" fill="#1f2a44"/><path d="M-9 6 q9 9 18 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M-14 -18 l14 -10 l14 10z" fill="#ffc531"/>`,
+  ignoto:`<circle r="21" fill="#cfcbe0" stroke="#9a94b8" stroke-width="3"/>${TXT(0,10,28,'#6a6488','?')}`,
+  bimba:`<g transform="translate(0 96)">${person(0,0,'#ff7aa8',1,SKIN[0],'#8a4a1a')}</g>`,
+  bimbo:`<g transform="translate(0 96)">${person(0,0,'#2f8fe0',1,SKIN[2],'#1f1a14')}</g>`,
+  nonna:`<g transform="translate(0 96)"><circle cy="-112" r="8" fill="#d8d8e4"/>${person(0,0,'#8e63d2',1,SKIN[3],'#d8d8e4')}</g>`,
+  papa:`<g transform="translate(0 96)">${person(0,0,'#2fa36b',1,SKIN[0],'#3a2414')}</g>`,
+};
+const HEADCLIP=`<clipPath id="hc"><rect x="-26" y="-34" width="52" height="62"/></clipPath>`;
+/* qualcuno che parla: faccina a sinistra e fumetto a destra */
+function talk(bg,who,t){const L=wrap(t,17),s=L.length>5?12:14,h=L.length*(s+4)+18,y=70-h/2;
+  return card(bg,`<defs>${HEADCLIP}</defs><g transform="translate(34 84)"><g ${/ia|casa|gioco|ignoto/.test(who)?'':'clip-path="url(#hc)"'}>${FACE[who]}</g></g><path d="M66 78 l12 -8 v18z" fill="#fff"/><rect x="72" y="${y}" width="120" height="${h}" rx="12" fill="#fff"/>${L.map((r,i)=>TXT(132,(y+s+9+i*(s+4)).toFixed(1),s,'#1f2a44',esc(r))).join('')}`)}
+const catFace=(c,d,s=1)=>`<g transform="scale(${s})"><path d="M-26 -8 L-24 -38 L-6 -24Z M26 -8 L24 -38 L6 -24Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><circle r="27" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="-10" cy="-4" r="4.5" fill="#fff"/><circle cx="10" cy="-4" r="4.5" fill="#fff"/><circle cx="-10" cy="-4" r="2.4" fill="#1f2a44"/><circle cx="10" cy="-4" r="2.4" fill="#1f2a44"/><path d="M-3 5 h6 l-3 4z" fill="#ff7aa8"/><path d="M-7 12 q7 6 14 0" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round"/><path d="M-13 7 l-19 -3 M-13 10 l-18 5 M13 7 l19 -3 M13 10 l18 5" stroke="${d}" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const dogFace=(c,d,s=1)=>`<g transform="scale(${s})"><circle r="27" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-20 -20 q-20 2 -18 32 q14 4 18 -14z M20 -20 q20 2 18 32 q-14 4 -18 -14z" fill="${d}"/><circle cx="-9" cy="-7" r="4.5" fill="#fff"/><circle cx="9" cy="-7" r="4.5" fill="#fff"/><circle cx="-9" cy="-7" r="2.4" fill="#1f2a44"/><circle cx="9" cy="-7" r="2.4" fill="#1f2a44"/><ellipse cy="10" rx="14" ry="11" fill="#fff" opacity=".85"/><ellipse cy="5" rx="6" ry="4.5" fill="#1f2a44"/><path d="M0 9 v5 M-6 15 q6 5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.2" stroke-linecap="round"/><path d="M-3 18 h6 v5 q-3 4 -6 0z" fill="#ff7aa8"/></g>`;
+const at=(x,y,g,e='')=>`<g transform="translate(${x} ${y}) ${e}">${g}</g>`;
+
+/* una domanda alla volta: figura a sinistra, risposte a destra.
+   o.items: {a figura, cap, by, q, opts:[testi] (la prima è giusta) oppure ok:chiave dei cestini, k frase, no frase se sbaglia} */
+function giro(st,o){
+  let n=0;
+  const show=()=>{const I=o.items[n],bins=!I.opts;
+    const list=bins?Object.entries(o.bins).map(([k,b])=>({t:b.t,i:b.i||'',ok:k===I.ok})):shuffle(I.opts.map((t,i)=>({t,i:'',ok:i===0||!!I.all})));
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(I.cap||I.q)}">${I.a}</svg>${I.cap?`<div class="cap">${esc(I.cap)}</div>`:''}${I.by?`<div class="who">${esc(I.by)}</div>`:''}${dotsOf(o.items.length,n)}</div>
+      <div class="ask" id="ask"><h3>${esc(I.q||o.q)}</h3><div class="opts ${bins?'bins b'+list.length:''}">${list.map(w=>`<button class="opt" data-ok="${w.ok?1:0}">${w.i}${esc(w.t)}</button>`).join('')}</div></div></div>`;
+    sayc(n?o.again:o.first);let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;
+      if(b.dataset.ok!=='1'){b.classList.add('wrong');sayc(I.no||o.no);return}
+      lock=true;b.classList.add('right');sayc(I.k);if(o.hit)o.hit(n);
+      const x=document.createElement('button');x.className='btn violet';x.textContent=n<o.items.length-1?(o.nextT||'Avanti così'):'Finito!';$('#ask',st).appendChild(x);x.scrollIntoView({block:'nearest'});
+      x.onclick=()=>{n++;if(n<o.items.length)show();else end()}})};
+  const end=()=>{caseEnd(st,o.end.h,o.end.p,o.end.medal?MEDALS.findIndex(m=>m.id===o.end.medal):-1,()=>{n=0;show()});sayc(o.end.k);if(o.end.medal)medal(o.end.medal);confetti()};
+  show();
+}
+
+/* =========================================================
+   TAPPA 5 · Com'è fatta un'IA
+   ========================================================= */
+const book=(l1,l2)=>card('#ebe7ff',`<path d="M100 30 q-34 -16 -76 -6 v88 q42 -10 76 6 q34 -16 76 -6 v-88 q-42 -10 -76 6z" fill="#fff" stroke="#4b3bb8" stroke-width="4" stroke-linejoin="round"/><path d="M100 30 v88" stroke="#4b3bb8" stroke-width="3"/>${wrap(l1,10).map((r,i)=>TXT(62,56+i*18,13,'#1f2a44',esc(r))).join('')}${TXT(138,86,40,'#ff7aa8','?')}`);
+const t5Word=st=>giro(st,{first:'5A01',again:'5A0A',no:'5A0N',nextT:'Un\'altra frase',items:[
+    {a:book('Buonanotte e sogni...'),cap:'«Buonanotte e sogni...»',q:'Che parola viene dopo?',opts:['d\'oro','di plastica','di scarpa'],k:'5A1'},
+    {a:book('C\'era una volta...'),cap:'«C\'era una volta...»',q:'Che parola viene dopo?',opts:['una principessa','un frigorifero','domani'],k:'5A2'},
+    {a:book('Il gatto fa...'),cap:'«Il gatto fa...»',q:'Che parola viene dopo?',opts:['miao','bau','la spesa'],k:'5A3'},
+    {a:book('A merenda mangio...'),cap:'«A merenda mangio...»',q:'Che parola viene dopo?',opts:['una mela','un gelato','pane e marmellata'],all:1,k:'5A4'},
+  ],end:{h:'Hai fatto l\'IA!',p:'Un\'IA indovina la parola dopo, una alla volta. Non pensa come te: ha visto tantissimi esempi.',k:'5A99'}});
+/* 5b · insegna a Bit: decide davvero cercando l'esempio più simile che ha visto */
+const COL={ar:['#ff9d3b','#c46a10'],gr:['#a9b1c2','#5f6880'],ne:['#4a4a5e','#22222e'],bi:['#fffaf0','#a89878'],ma:['#b07a4a','#7a4a20']};
+const beast=(b,s=1)=>b.z==='gatto'?catFace(...COL[b.c],s):b.z==='cane'?dogFace(...COL[b.c],s):bunny(0,8,s*.95);
+const EX1=[{z:'gatto',c:'ar'},{z:'gatto',c:'ar'},{z:'gatto',c:'ar'},{z:'cane',c:'gr'},{z:'cane',c:'gr'},{z:'cane',c:'gr'}];
+const EX2=[{z:'gatto',c:'gr'},{z:'gatto',c:'ne'},{z:'gatto',c:'bi'},{z:'cane',c:'ma'},{z:'cane',c:'ar'},{z:'cane',c:'bi'}];
+/* se ogni animale ha un colore solo, Bit si fida del colore; se i colori sono mescolati, guarda orecchie e muso */
+function bitSays(x,ex){const cg=new Set(ex.filter(e=>e.z==='gatto').map(e=>e.c)),cc=new Set(ex.filter(e=>e.z==='cane').map(e=>e.c));
+  if(![...cg].some(c=>cc.has(c)))return cg.has(x.c)?'gatto':'cane';
+  return x.z==='cane'?'cane':'gatto'}
+function t5Train(st){
+  let ex=[],phase=0;
+  const tile=(b,c='')=>`<svg class="bst ${c}" viewBox="-44 -48 88 88" role="img" aria-label="${b.z}">${beast(b)}</svg>`;
+  const draw=(btn,fn,tests=[],extra='')=>{
+    st.innerHTML=`<div class="train"><div class="trow"><div class="bit"><svg viewBox="-34 -40 68 64" aria-label="Bit, il robottino piccolo">${FACE.ia}</svg><b>Bit</b></div>
+      <div class="exs"><h3>Gli esempi che ha visto</h3><div class="exg">${ex.length?ex.map(b=>`<figure>${tile(b)}<figcaption>${b.z}</figcaption></figure>`).join(''):'<p class="none">Ancora nessuno</p>'}</div></div></div>
+      ${extra}${tests.length?`<div class="tests">${tests.map(b=>`<div class="test ${b.v?(b.v===b.z?'si':'no'):''}">${tile(b)}<span>${b.v?`Bit dice: <b>${b.v}!</b>`:'Chi è?'}</span></div>`).join('')}</div>`:''}
+      <div class="ctl">${btn?`<button class="btn primary" id="go5">${btn}</button>`:''}</div></div>`;
+    if(btn)$('#go5',st).onclick=fn};
+  const T=[{z:'cane',c:'ar'},{z:'gatto',c:'gr'}];
+  const test=()=>T.map(b=>({...b,v:bitSays(b,ex)}));
+  const start=()=>{ex=[];phase=0;sayc('5B01');draw('Allena Bit',()=>{ex=[...EX1];sayc('5B02');draw('Prova',()=>{sayc('5B03');more()},T)})};
+  const more=()=>{const left=new Set(EX2.map((_,i)=>i)),r=test();
+    const paint=()=>{const ready=!left.size;
+      draw(ready?'Rifai la prova':'',()=>{sayc('5B05');draw('Chi arriva adesso?',()=>{sayc('5B06');const c={z:'coniglio',c:'bi'};draw('Finito!',done,[{...c,v:bitSays(c,ex)}])},test())},ready?T:r,
+        ready?'':`<div class="shelf"><h3>Altri esempi: toccali!</h3><div class="exg">${[...left].map(i=>`<button class="exb" data-i="${i}" aria-label="Dai a Bit l'esempio: ${EX2[i].z}">${tile(EX2[i])}</button>`).join('')}</div></div>`);
+      $$('.exb',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;left.delete(i);ex.push(EX2[i]);if(!left.size)sayc('5B04');paint()})};
+    paint()};
+  const done=()=>{caseEnd(st,'Bit ha imparato!','Un\'IA impara dagli esempi. Se sono pochi o tutti uguali, sbaglia. E se non ha mai visto una cosa, tira a indovinare.',-1,start);confetti()};
+  start();
+}
+const VF={v:{t:'Vero',i:BINS.vero.i},f:{t:'Falso',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e5484d"/><path d="M13 13l14 14M27 13l-14 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>`}};
+const iaCard=(bg,x)=>card(bg,at(66,82,FACE.ia,'scale(1.7)')+x);
+const t5What=st=>giro(st,{first:'5C01',again:'5C0A',no:'5C0N',nextT:'Un\'altra frase',q:'Vero o falso?',bins:VF,items:[
+    {ok:'v',k:'5C1',cap:'Un\'IA ha imparato da tantissimi esempi',a:iaCard('#d8f2ff',`${[0,1,2,3,4].map(i=>`<rect x="${126-i%2*5}" y="${108-i*18}" width="56" height="16" rx="3" fill="${['#e5484d','#2f8fe0','#ffc531','#2fa36b','#8e63d2'][i]}"/>`).join('')}`)},
+    {ok:'f',k:'5C2',cap:'Un\'IA è triste se la spegni',a:iaCard('#dfe3f5',`<path d="M148 34 q-22 28 0 40 q22 -12 0 -40z" fill="#5aa9e6"/><path d="M132 100 q16 -14 32 0" fill="none" stroke="#4d5a7c" stroke-width="5" stroke-linecap="round"/>`)},
+    {ok:'v',k:'5C3',cap:'Un\'IA può sbagliare',a:iaCard('#ffe9c9',`${TXT(150,66,26,'#1f2a44','2+2=5')}<path d="M122 78 q28 -9 56 0" fill="none" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>`)},
+    {ok:'f',k:'5C4',cap:'Un\'IA è una tua amica',a:iaCard('#ffe3ee',`<path d="M150 98 c-34 -20 -36 -48 -18 -53 c10 -3 18 4 18 11 c0 -7 8 -14 18 -11 c18 5 16 33 -18 53z" fill="#ff7aa8"/>${TXT(150,80,30,'#fff','?')}`)},
+    {ok:'f',k:'5C5',cap:'Un\'IA sa tutto',a:iaCard('#fff1c7',`<path d="M118 60 l8 -26 l14 18 l10 -24 l10 24 l14 -18 l8 26z" fill="#ffc531" stroke="#c48a00" stroke-width="3" stroke-linejoin="round"/>${TXT(150,96,30,'#c48a00','?')}`)},
+    {ok:'v',k:'5C6',cap:'Un\'IA può inventare una storia',a:iaCard('#e8dcff',`<path d="M116 104 v-46 l10 0 v-12 h10 v12 h8 v-24 l12 -14 l12 14 v24 h8 v46z" fill="#ff8fb3" stroke="#b8487a" stroke-width="3" stroke-linejoin="round"/><path d="M146 104 v-16 q9 -12 18 0 v16z" fill="#7a2a50"/>${sparkle(124,28,.7)}${sparkle(184,34,.6)}`)},
+  ],end:{h:'Macchina, non persona',p:'Un\'IA è utile e parla bene. Ma non sente, non vuole bene e non sa tutto.',k:'5C99'}});
+const heard=(tu,lei)=>card('#e6f7ee',`<rect x="60" y="10" width="132" height="48" rx="12" fill="#fff"/>${wrap(tu,19).map((r,i,a)=>TXT(126,(a.length>1?30:39)+i*18,13,'#1f2a44',esc(r))).join('')}<rect x="60" y="78" width="132" height="52" rx="12" fill="#4b3bb8"/>${wrap(lei,19).map((r,i,a)=>TXT(126,(a.length>1?100:109)+i*18,13,'#fff',esc(r))).join('')}<defs>${HEADCLIP}</defs>${at(30,36,`<g clip-path="url(#hc)">${FACE.bimba}</g>`,'scale(.85)')}${at(30,108,FACE.casa,'scale(.8)')}`);
+const t5Voice=st=>giro(st,{first:'5D01',again:'5D0A',no:'5D0N',q:'Quale parola ha capito male?',nextT:'Un\'altra',items:[
+    {a:heard('Metti la canzone della rana!','Ecco la canzone della lana!'),opts:['rana','canzone','metti'],k:'5D1',cap:'Tu parli, l\'assistente risponde'},
+    {a:heard('Come si fa una torta?','Una porta si fa con il legno.'),opts:['torta','come','una'],k:'5D2',cap:'Tu parli, l\'assistente risponde'},
+    {a:heard('Che cosa mangia il cane?','Il pane si mangia a fette.'),opts:['cane','mangia','cosa'],k:'5D3',cap:'Tu parli, l\'assistente risponde'},
+  ],end:{h:'Com\'è fatta un\'IA',p:'Ascolta, prova a indovinare, e a volte capisce fischi per fiaschi.',k:'5D99',medal:'ia'}});
+const t5Together=st=>together(st,{id:'t5',k1:'5E01',k2:'5E02',title:'Missione: una domanda all\'IA',
+  text:'Con un grande ai comandi. La domanda la scegli tu, la risposta la controllate insieme.',
+  todo:['Scegliete una domanda su un animale o su un pianeta','Il grande la scrive all\'IA e leggete insieme la risposta','Cercate la stessa cosa in un libro','Dicono la stessa cosa? Segnate le differenze','Giocate alla parola dopo: uno comincia la frase, l\'altro la finisce'],
+  week:'Un\'IA parla come una persona. Da che cosa si capisce che non lo è?',
+  adult:'L\'IA la usate voi, con il vostro account. Non scrivete il nome della bambina, la scuola o la città. Se lei dice «è simpatica», va bene: spiegate con calma che è stata fatta per sembrare gentile. Chiamatela «la macchina» o «l\'IA», non «lui» o «lei».',
+  next:'Prossima tappa: anche l\'IA sbaglia.'});
+
+/* =========================================================
+   TAPPA 6 · Anche l'IA sbaglia
+   ========================================================= */
+const spider=`<g stroke="#3a3550" stroke-width="5" fill="none" stroke-linecap="round"><path d="M84 62 q-22 -26 -40 -10 M82 72 q-26 -8 -42 10 M84 82 q-22 8 -30 28 M90 88 q-10 16 -10 34 M116 62 q22 -26 40 -10 M118 72 q26 -8 42 10 M116 82 q22 8 30 28 M110 88 q10 16 10 34"/></g><circle cx="100" cy="74" r="24" fill="#5a4d8a"/><circle cx="92" cy="70" r="5" fill="#fff"/><circle cx="108" cy="70" r="5" fill="#fff"/><circle cx="92" cy="71" r="2.4" fill="#1f2a44"/><circle cx="108" cy="71" r="2.4" fill="#1f2a44"/><path d="M93 83 q7 6 14 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M100 0 v50" stroke="#fff" stroke-width="2"/>`;
+const penguin=`<ellipse cx="100" cy="80" rx="30" ry="42" fill="#2b2f45"/><ellipse cx="100" cy="88" rx="20" ry="31" fill="#fff"/><circle cx="91" cy="58" r="4" fill="#fff"/><circle cx="109" cy="58" r="4" fill="#fff"/><circle cx="91" cy="58" r="2" fill="#1f2a44"/><circle cx="109" cy="58" r="2" fill="#1f2a44"/><path d="M94 65 h12 l-6 8z" fill="#ff9d3b"/><path d="M71 72 q-12 20 -6 32 M129 72 q12 20 6 32" stroke="#2b2f45" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M84 122 h14 M102 122 h14" stroke="#ff9d3b" stroke-width="6" stroke-linecap="round"/>`;
+const cake=`<ellipse cx="100" cy="116" rx="62" ry="10" fill="#fff" stroke="#cfc7ea" stroke-width="3"/><rect x="56" y="70" width="88" height="44" rx="8" fill="#d99a5a"/><path d="M52 72 q0 -14 14 -14 h68 q14 0 14 14 q-6 14 -12 2 q-6 16 -13 0 q-6 14 -13 0 q-7 16 -14 0 q-6 14 -13 0 q-7 12 -13 0 q-8 12 -18 -2z" fill="#ff8fb3"/><rect x="97" y="34" width="6" height="24" rx="2" fill="#6c5ce7"/><path d="M100 18 q8 9 0 15 q-8 -6 0 -15z" fill="#ffb300"/>`;
+const ANSW=[
+  {q:'Come sono fatti i ragni?',a:card('#cfeaff',spider),r:['I ragni fanno la ragnatela.','Hanno sei zampe.','Mangiano mosche e zanzare.'],bad:1,k:'6A1'},
+  {q:'Parlami della Luna.',a:card('#1f2550',`<circle cx="66" cy="70" r="34" fill="#e8e6f2"/><circle cx="56" cy="60" r="7" fill="#c9c5dc"/><circle cx="78" cy="78" r="9" fill="#c9c5dc"/><circle cx="60" cy="86" r="5" fill="#c9c5dc"/><circle cx="154" cy="42" r="20" fill="#ffc531" stroke="#ffe27a" stroke-width="6"/><g fill="#fff"><circle cx="120" cy="104" r="2"/><circle cx="168" cy="112" r="2"/><circle cx="110" cy="22" r="1.8"/></g>`),r:['La Luna gira intorno alla Terra.','La vediamo perché il Sole la illumina.','È molto più lontana del Sole.'],bad:2,k:'6A2'},
+  {q:'Come si fa una torta?',a:card('#ffe3ee',cake),r:['Mescola uova, farina e zucchero.','Metti tutto in una teglia.','Falla cuocere in frigorifero.'],bad:2,k:'6A3'},
+  {q:'Dove vivono i pinguini?',a:card('#d8f2ff',`<path d="M0 104 q50 -14 100 0 t100 0 v36 h-200z" fill="#fff"/>${penguin}`),r:['Vivono al Polo Nord con gli orsi bianchi.','Sono uccelli, ma non volano.','Nuotano benissimo.'],bad:0,k:'6A4'},
+  {q:'Quanti sono i giorni della settimana?',a:card('#fff1c7',`<rect x="46" y="28" width="108" height="92" rx="10" fill="#fff" stroke="#8f98ad" stroke-width="4"/><path d="M46 38 q0 -10 10 -10 h88 q10 0 10 10 v14 h-108z" fill="#e5484d"/><g fill="#8f98ad"><rect x="68" y="18" width="7" height="20" rx="3"/><rect x="126" y="18" width="7" height="20" rx="3"/></g>${TXT(100,102,42,'#1f2a44','?')}`),r:['Il primo giorno è lunedì.','In tutto sono otto.','L\'ultimo è domenica.'],bad:1,k:'6A5'},
+];
+function t6Error(st){
+  let n=0;
+  const show=()=>{const A=ANSW[n];
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(A.q)}">${A.a}</svg><div class="cap">${esc(A.q)}</div>${dotsOf(ANSW.length,n)}</div>
+      <div class="ask" id="ask"><h3 class="iah"><svg viewBox="-24 -36 48 58" aria-hidden="true">${FACE.ia}</svg>«Sono sicurissima!»</h3><div class="opts">${A.r.map((t,i)=>`<button class="opt" data-i="${i}">${esc(t)}</button>`).join('')}</div></div></div>`;
+    sayc(n?'6A0A':'6A01');let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock)return;if(+b.dataset.i!==A.bad){b.classList.add('pick');sayc('6A0N');return}
+      lock=true;b.classList.add('err');sayc(A.k);const x=document.createElement('button');x.className='btn violet';x.textContent=n<ANSW.length-1?'Un\'altra risposta':'Finito!';$('#ask',st).appendChild(x);x.scrollIntoView({block:'nearest'});
+      x.onclick=()=>{n++;if(n<ANSW.length)show();else{caseEnd(st,'Presa sul fatto!','Una risposta può sembrare sicurissima ed essere sbagliata. Per questo si controlla.',-1,()=>{n=0;show()});sayc('6A99');confetti()}}})};
+  show();
+}
+const WHO3={ia:{t:'All\'IA',i:`<svg viewBox="-26 -38 52 60" aria-hidden="true">${FACE.ia}</svg>`},gr:{t:'A un grande',i:`<svg viewBox="-26 -36 52 62" aria-hidden="true">${FACE.papa}</svg>`},io:{t:'Lo scopro io',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="11" fill="#fff" stroke="#6c5ce7" stroke-width="4"/><path d="M25 25l10 10" stroke="#6c5ce7" stroke-width="5" stroke-linecap="round"/></svg>`}};
+const teddy=`<circle cx="76" cy="36" r="12" fill="#b07a4a"/><circle cx="124" cy="36" r="12" fill="#b07a4a"/><ellipse cx="100" cy="104" rx="34" ry="30" fill="#b07a4a"/><circle cx="100" cy="56" r="32" fill="#c08a58"/><ellipse cx="100" cy="66" rx="13" ry="10" fill="#f1dcb8"/><circle cx="89" cy="52" r="3.6" fill="#1f2a44"/><circle cx="111" cy="52" r="3.6" fill="#1f2a44"/><ellipse cx="100" cy="62" rx="5" ry="3.6" fill="#1f2a44"/><path d="M94 70 q6 5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/>`;
+const t6Who=st=>giro(st,{first:'6B01',again:'6B0A',no:'6B0N',q:'A chi lo chiedi?',nextT:'Un\'altra domanda',bins:WHO3,items:[
+    {ok:'ia',k:'6B1',cap:'«Mi inventi una filastrocca su una lumaca?»',a:card('#dff5e8',`<path d="M30 112 h118 q18 0 18 -20 v-22" fill="none" stroke="#e0aa66" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="72" r="36" fill="#ff8a3d" stroke="#c45a10" stroke-width="4"/><path d="M92 72 q8 -8 12 2 q0 14 -14 14 q-18 -2 -16 -20 q4 -20 24 -18 q20 4 20 24" fill="none" stroke="#c45a10" stroke-width="4" stroke-linecap="round"/><path d="M160 62 l-6 -18 M170 62 l6 -18" stroke="#e0aa66" stroke-width="4" stroke-linecap="round"/><circle cx="153" cy="42" r="4" fill="#1f2a44"/><circle cx="177" cy="42" r="4" fill="#1f2a44"/>`)},
+    {ok:'gr',k:'6B2',cap:'«Ho mal di pancia: che cosa devo fare?»',a:card('#ffe3ee',`${person(100,134,'#ff7aa8',1.12,SKIN[0],'#8a4a1a')}<g fill="none" stroke="#e5484d" stroke-width="4" stroke-linecap="round"><path d="M66 74 l-12 -6 M64 86 h-13 M134 74 l12 -6 M136 86 h13"/></g><circle cx="100" cy="76" r="9" fill="#e5484d" opacity=".55"/>`)},
+    {ok:'io',k:'6B3',cap:'«Dov\'è il mio orsacchiotto?»',a:card('#fff1c7',teddy)},
+    {ok:'ia',k:'6B4',cap:'«Mi dai 5 idee per una festa sui dinosauri?»',a:card('#d8f2ff',`<path d="M34 112 q-6 -46 40 -50 q14 0 24 8 q10 -34 36 -40 q24 -2 24 18 q-4 14 -24 14 q-10 22 -14 50z" fill="#3fae5f" stroke="#1f7a4d" stroke-width="4" stroke-linejoin="round"/><circle cx="142" cy="40" r="4" fill="#1f2a44"/><path d="M150 54 q-8 5 -16 2" fill="none" stroke="#1f7a4d" stroke-width="3" stroke-linecap="round"/><path d="M50 66 l6 -14 8 11 8 -14 7 13" fill="none" stroke="#ffc531" stroke-width="5" stroke-linejoin="round"/><path d="M130 30 l10 -24 l14 22z" fill="#ff7aa8"/>${sparkle(28,34,.7)}`)},
+    {ok:'gr',k:'6B5',cap:'«Ho trovato un fungo: si può mangiare?»',a:card('#e2f0d0',`<path d="M86 74 h28 l6 48 h-40z" fill="#fff4e0" stroke="#d8c4a0" stroke-width="3"/><path d="M46 76 q4 -52 54 -52 q50 0 54 52 q-54 14 -108 0z" fill="#e5484d" stroke="#a52a2e" stroke-width="3"/><g fill="#fff"><circle cx="78" cy="50" r="8"/><circle cx="108" cy="40" r="7"/><circle cx="130" cy="60" r="7"/><circle cx="98" cy="66" r="6"/></g>`)},
+    {ok:'io',k:'6B6',cap:'«Qual è il gioco che mi piace di più?»',a:card('#ffe9c9',`<circle cx="66" cy="84" r="32" fill="#e5484d"/><path d="M36 74 q30 22 60 0 M40 100 q26 -18 52 0" fill="none" stroke="#fff" stroke-width="5"/><g stroke="#4b3bb8" stroke-width="3" stroke-linejoin="round"><rect x="112" y="76" width="36" height="36" fill="#ffc531"/><rect x="150" y="76" width="36" height="36" fill="#2f8fe0"/><rect x="130" y="38" width="36" height="36" fill="#2fa36b"/></g>`)},
+  ],end:{h:'A ognuno la sua domanda',p:'L\'IA per le idee, i grandi per le cose importanti, tu per tutto quello che sai di te.',k:'6B99'}});
+const t6Check=st=>giro(st,{first:'6C01',again:'6C0A',no:'6C0N',q:'Come controlli?',nextT:'Un\'altra cosa',items:[
+    {a:talk('#cfeaff','ia','«La balena è un pesce.»'),cap:'Lo dice l\'IA',opts:['Guardo in un libro sugli animali','Lo richiedo alla stessa IA','Ci credo: parla così bene!'],k:'6C1'},
+    {a:talk('#dfe3f5','ia','«Adesso da te sta piovendo.»'),cap:'Lo dice l\'IA',opts:['Guardo fuori dalla finestra','Prendo subito l\'ombrello','Aspetto che me lo ridica'],k:'6C2'},
+    {a:talk('#fff1c7','ia','«La biblioteca apre alle dieci.»'),cap:'Lo dice l\'IA',opts:['Con un grande, telefono alla biblioteca','Vado e speriamo','Lo chiedo a un\'altra IA e basta'],k:'6C3'},
+  ],end:{h:'Prima chiedo, poi controllo',p:'L\'IA è un aiutante da controllare. Un libro, i tuoi occhi e chi lavora in un posto ne sanno di più.',k:'6C99',medal:'errore'}});
+const t6Together=st=>together(st,{id:'t6',k1:'6D01',k2:'6D02',title:'Missione: che cosa s\'inventa?',
+  text:'Con un grande ai comandi, chiedete all\'IA cose che tu conosci benissimo. Tu fai la maestra e dai il voto!',
+  todo:['Chiedete le regole del tuo gioco preferito','Chiedete la trama di un cartone che sai a memoria','Chiedete la ricetta di un piatto della nonna','Segnate gli errori con la matita rossa','Date il voto all\'IA, da 1 a 10'],
+  week:'L\'IA ha detto una cosa sbagliata con tanta sicurezza. Ti è mai capitato con una persona?',
+  adult:'Non mettete nelle domande nomi, scuola o indirizzo: bastano giochi, cartoni e ricette. Se l\'IA risponde bene, va benissimo lo stesso: chiedete «come facciamo a saperlo?». Fatevi vedere mentre controllate voi: è l\'esempio che resta.',
+  next:'Prossima tappa: l\'ha fatto l\'IA?'});
+
+/* =========================================================
+   TAPPA 7 · L'ha fatto l'IA?
+   ========================================================= */
+const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#1f2a44" stroke-width="8"/><g stroke="#8f98ad" stroke-width="2.5">${[0,1,2,3].map(i=>`<path d="M${(x-r*Math.cos(i*Math.PI/4)).toFixed(1)} ${(y-r*Math.sin(i*Math.PI/4)).toFixed(1)} L${(x+r*Math.cos(i*Math.PI/4)).toFixed(1)} ${(y+r*Math.sin(i*Math.PI/4)).toFixed(1)}"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="6" fill="#1f2a44"/>`;
+function clock(x,y,r,nums){let s=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#4b3bb8" stroke-width="8"/>`;
+  nums.forEach((n,i)=>{const a=(i+1)*Math.PI/6-Math.PI/2;s+=TXT((x+(r-20)*Math.cos(a)).toFixed(1),(y+(r-20)*Math.sin(a)+7).toFixed(1),20,'#1f2a44',n)});
+  return s+`<path d="M${x} ${y} l-4 ${-r*.46} M${x} ${y} l${r*.4} 10" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="6" fill="#1f2a44"/>`}
+function t7Clues(st){
+  sayc('7A01');
+  hotScene(st,{what:'cose strane trovate',label:'Una piazza disegnata con cinque errori',end:'7A6',
+    bg:`<rect width="1000" height="520" fill="#cfeaff"/><circle cx="905" cy="74" r="44" fill="#ffc531" stroke="#ffe27a" stroke-width="12"/><g fill="#fff" opacity=".9"><circle cx="560" cy="66" r="22"/><circle cx="590" cy="54" r="28"/><circle cx="620" cy="68" r="20"/><rect x="545" y="64" width="90" height="24" rx="12"/></g>
+      <rect y="330" width="1000" height="190" fill="#8fd07a"/><rect y="392" width="1000" height="70" fill="#e3d3b8"/>
+      <rect x="40" y="110" width="350" height="250" fill="#ffd9b0" stroke="#b5772f" stroke-width="5"/><path d="M20 114 L215 24 L410 114Z" fill="#c2554a" stroke="#8a2f28" stroke-width="5" stroke-linejoin="round"/><rect x="250" y="246" width="66" height="114" fill="#8a5a30"/><circle cx="304" cy="306" r="5" fill="#ffc531"/><rect x="338" y="236" width="38" height="50" fill="#bfe1f5" stroke="#8a5a30" stroke-width="5"/>`,
+    items:[
+      {k:'7A1',n:'L\'insegna del negozio',r:[204,130,180,82],g:`<rect x="214" y="140" width="160" height="62" rx="8" fill="#2fa36b" stroke="#1f7a4d" stroke-width="5"/>${TXT(294,183,31,'#fff','GEʞLTZAO')}`},
+      {k:'7A5',n:'L\'orologio',r:[50,142,148,148],g:clock(124,216,62,['1','2','3','4','5','6','7','7','9','10','11','8'])},
+      {k:'7A2',n:'La bicicletta',r:[410,300,240,162],g:`${wheel(470,408,42)}<rect x="556" y="368" width="78" height="78" rx="5" fill="none" stroke="#1f2a44" stroke-width="8"/><g stroke="#8f98ad" stroke-width="2.5"><path d="M556 368 l78 78 M634 368 l-78 78 M595 368 v78 M556 407 h78"/></g><path d="M470 408 L506 344 H574 L532 408Z M506 344 L532 408 M574 344 L595 407" fill="none" stroke="#e5484d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M506 344 l-6 -18 M486 324 h28 M574 344 l-6 -24 h22" fill="none" stroke="#1f2a44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`},
+      {k:'7A3',n:'Il gatto',r:[60,384,196,130],g:`<g transform="translate(150 446)"><path d="M56 -6 q34 -6 28 -40" fill="none" stroke="#ff9d3b" stroke-width="11" stroke-linecap="round"/><ellipse cx="14" cy="4" rx="50" ry="24" fill="#ff9d3b" stroke="#c46a10" stroke-width="3"/><g fill="#ff9d3b" stroke="#c46a10" stroke-width="3">${[-26,-6,12,32,50].map(x=>`<rect x="${x-6}" y="16" width="13" height="40" rx="6"/>`).join('')}</g>${at(-40,-14,catFace('#ff9d3b','#c46a10'))}</g>`},
+      {k:'7A4',n:'L\'ombra dell\'albero',r:[676,176,306,250],g:`<path d="M742 388 L960 340 q34 -14 14 20 L758 402Z" fill="#3f6a34" opacity=".6"/><rect x="730" y="290" width="26" height="106" fill="#8a5a30"/><circle cx="743" cy="240" r="58" fill="#3f9e4f"/><circle cx="706" cy="268" r="34" fill="#4fb05e"/><circle cx="780" cy="268" r="34" fill="#4fb05e"/>`},
+    ]});
+  $('.scene-wrap',st).classList.add('nohint');
+}
+const two=(bg,g)=>`<rect width="200" height="140" rx="14" fill="${bg}"/>${g}`;
+const fork=(t)=>`<rect x="94" y="70" width="12" height="62" rx="6" fill="#8f98ad"/><path d="M${100-(t.length-1)*6-5} 52 h${(t.length-1)*12+10} q0 24 -${(t.length-1)*6+5} 24 q-${(t.length-1)*6+5} 0 -${(t.length-1)*6+5} -24z" fill="#8f98ad"/>${t.map((d,i)=>`<path d="M${100-(t.length-1)*6+i*12} 56 l${d} -44" stroke="#8f98ad" stroke-width="6" stroke-linecap="round"/>`).join('')}`;
+const books=T=>`<rect x="16" y="112" width="168" height="12" rx="3" fill="#a0683a"/>${T.map((t,i)=>{const x=28+i*38,h=[88,78,92,82][i];return `<rect x="${x}" y="${112-h}" width="32" height="${h}" rx="3" fill="${['#e5484d','#2f8fe0','#2fa36b','#8e63d2'][i]}"/><text transform="translate(${x+21} ${112-h/2}) rotate(-90)" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#fff">${t}</text>`}).join('')}`;
+const glasses=(r2,st2)=>`<g fill="#d8f2ff" stroke="#4b3bb8" stroke-width="7"><circle cx="66" cy="76" r="28"/>${r2}</g><path d="M94 72 q6 -8 12 0" fill="none" stroke="#4b3bb8" stroke-width="7" stroke-linecap="round"/><path d="M38 72 L16 40${st2?' M162 72 L184 40':''}" stroke="#4b3bb8" stroke-width="7" stroke-linecap="round"/>`;
+const apple=`<path d="M100 48 q-44 -16 -46 28 q4 48 36 48 q6 0 10 -4 q4 4 10 4 q32 0 36 -48 q-2 -44 -46 -28z" fill="#e5484d" stroke="#a52a2e" stroke-width="3"/><path d="M100 48 q0 -20 10 -28" fill="none" stroke="#7a4a20" stroke-width="6" stroke-linecap="round"/><path d="M106 34 q18 -18 34 -6 q-12 18 -34 6z" fill="#2fa36b"/><path d="M70 64 q-6 10 -4 22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/>`;
+const PAIRS=[
+  {k:'7B1',cap:'La forchetta',ok:two('#fff1c7',fork([0,0,0,0])),ia:two('#fff1c7',fork([-3,0,0,2,0,16]))},
+  {k:'7B2',cap:'I libri',ok:two('#ebe7ff',books(['I pirati','Animali','Il bosco','Le stelle'])),ia:two('#ebe7ff',books(['Ipɹatti','Amnilai','oIl bʞs','eStel lɟ']))},
+  {k:'7B3',cap:'Gli occhiali',ok:two('#dff5e8',glasses('<circle cx="134" cy="76" r="28"/>',1)),ia:two('#dff5e8',glasses('<rect x="106" y="54" width="50" height="42" rx="12"/>',0))},
+  {k:'7B4',cap:'La mela',ok:two('#d8f2ff',apple),ia:two('#d8f2ff',apple),same:1},
+];
+function t7Pairs(st){
+  let n=0;
+  const show=()=>{const P=PAIRS[n],L=shuffle([{g:P.ok,ia:0},{g:P.ia,ia:1}]);
+    st.innerHTML=`<div class="pairs"><div class="cap">${esc(P.cap)}: quale l'ha fatto l'IA?</div><div class="duo">${L.map((x,i)=>`<button class="duob" data-ia="${x.ia}" aria-label="Disegno ${i+1}"><svg viewBox="0 0 200 140" aria-hidden="true">${x.g}</svg></button>`).join('')}</div>
+      <div class="ctl" id="ask"><button class="btn" id="boh">Non si capisce</button></div>${dotsOf(PAIRS.length,n)}</div>`;
+    sayc(n?'7B0A':'7B01');let lock=false;
+    const ok=()=>{lock=true;sayc(P.k);$('#ask',st).innerHTML=`<button class="btn violet" id="nx">${n<PAIRS.length-1?'Altri due':'Finito!'}</button>`;
+      $('#nx',st).onclick=()=>{n++;if(n<PAIRS.length)show();else{caseEnd(st,'La regola d\'oro','Da dove arriva? Chi me lo manda? Posso controllare?',-1,()=>{n=0;show()});sayc('7B99');confetti()}}};
+    $$('.duob',st).forEach(b=>b.onclick=()=>{if(lock)return;if(P.same){$$('.duob',st).forEach(x=>x.classList.add('same'));ok();return}
+      if(b.dataset.ia==='1'){b.classList.add('err');ok()}else{b.classList.add('fine');sayc('7B0N')}});
+    $('#boh',st).onclick=()=>{if(lock)return;if(P.same){$$('.duob',st).forEach(x=>x.classList.add('same'));ok()}else sayc(n?'7B0A':'7B01')}};
+  show();
+}
+/* foto vere (licenza CC BY 2.0) e immagini create da una piccola IA: vedi CREDITI.md */
+const FOTO=/*FOTO*/;
+const FNOTE=[['Un orologio','7E1'],['Una tazza','7E2'],['Un telecomando','7E3'],['Una libreria','7E4'],['Una mongolfiera','7E5'],['Una pizza','7E6'],['Le arance','7E7'],['Una montagna','7E8']];
+function t7Photos(st){
+  let n=0;
+  const show=()=>{const F=FOTO[n],hard=n>4,L=shuffle([{s:F.vera,ia:0},{s:F.ia,ia:1}]);
+    st.innerHTML=`<div class="pairs"><div class="cap">${FNOTE[n][0]}: quale foto è fatta dall'IA?</div><div class="duo">${L.map((x,i)=>`<button class="duob ph7" data-ia="${x.ia}" aria-label="Foto ${i+1}"><img src="data:image/jpeg;base64,${x.s}" width="440" height="440" alt="Foto ${i+1}"><span class="lab">${x.ia?'Fatta dall\'IA':'Foto vera'}</span></button>`).join('')}</div>
+      <div class="ctl" id="ask"></div>${dotsOf(FOTO.length,n)}</div>`;
+    sayc(n?'7E0A':'7E01');let lock=false;
+    const ok=()=>{lock=true;$$('.duob',st).forEach(b=>b.classList.add('shown',b.dataset.ia==='1'?'err':'vera'));sayc(FNOTE[n][1]);
+      $('#ask',st).innerHTML=`<button class="btn violet" id="nx">${n<FOTO.length-1?'Altre due':'Finito!'}</button>`;
+      $('#nx',st).onclick=()=>{n++;if(n<FOTO.length)show();else end()}};
+    $$('.duob',st).forEach(b=>b.onclick=()=>{if(lock)return;if(b.dataset.ia==='1'||hard)ok();else{b.classList.add('fine');sayc('7E0N')}})};
+  const end=()=>{caseEnd(st,'Vero o IA?','Quando l\'IA è brava, guardare non basta. Conta sapere da dove arriva la foto.',-1,()=>{n=0;show()});
+    $('.card',st).insertAdjacentHTML('beforeend',`<p class="cred">Foto vere, ritagliate, di ${FOTO.map(f=>esc(f.autore)).join(', ')}: licenza CC BY 2.0 (creativecommons.org/licenses/by/2.0), da Flickr tramite Open Images. Le altre le ha create l'IA BigGAN.</p>`);
+    sayc('7E99');confetti()};
+  show();
+}
+const t7Gold=st=>giro(st,{first:'7C01',again:'7C0A',no:'7C0N',q:'Che cosa fai?',nextT:'Un altro caso',items:[
+    {a:card('#cfeaff',`<rect y="104" width="200" height="36" fill="#2f8fe0"/><path d="M118 112 q34 -60 62 -66 q-10 34 2 66z" fill="#8f98ad" stroke="#6b7488" stroke-width="3" stroke-linejoin="round"/>${at(76,76,catFace('#ff9d3b','#c46a10',1.15))}<path d="M0 108 q12 -12 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 v32 h-200z" fill="#2f8fe0"/>`),cap:'Una foto: «Un gatto-squalo nuota nel mare!»',by:'La manda uno sconosciuto. Non dice dove l\'ha presa.',opts:['Non ci credo ancora: controllo con un grande','La mando subito a tutti','È una foto, quindi è vera'],k:'7C1'},
+    {a:talk('#ffe3ee','nonna','«Guarda la neve nel mio giardino!»'),cap:'Una foto con la neve',by:'La manda la nonna, dal suo telefono.',opts:['Mi fido, e le chiedo di raccontarmi','È di sicuro un trucco','Non le rispondo più'],k:'7C2'},
+    {a:talk('#dfe3f5','ignoto','«Ciao, sono papà! Dimmi subito la password del tablet.»'),cap:'Una telefonata con la voce del papà',by:'Gli chiedi la parola segreta di famiglia, ma non la sa.',opts:['Chiudo, e chiamo io il papà','Gli dico la password: è la sua voce!','Resto al telefono e aspetto'],k:'7C3'},
+    {a:card('#e8dcff',`${at(100,84,bunny(0,0,1.1))}<path d="M60 122 h80" stroke="#8e63d2" stroke-width="6" stroke-linecap="round"/>${sparkle(40,40,1)}${sparkle(160,46,.9)}<path d="M74 20 l10 14 l16 -20 l16 20 l10 -14 v24 h-52z" fill="#ffc531" stroke="#c48a00" stroke-width="3" stroke-linejoin="round"/>`),cap:'Con papà hai fatto fare all\'IA un coniglio re',by:'Vuoi farlo vedere alla nonna.',opts:['Lo mando e dico: l\'ha fatto l\'IA!','Dico che l\'ho fotografato io','Dico che l\'ho visto al parco'],k:'7C4'},
+  ],end:{h:'Occhi e regola d\'oro',p:'Da dove arriva? Chi me lo manda? Posso controllare? Tre domande che funzionano sempre.',k:'7C99',medal:'occhio'}});
+const t7Together=st=>together(st,{id:'t7',k1:'7D01',k2:'7D02',title:'Missione: la parola segreta',
+  text:'Se qualcuno al telefono ha la voce di mamma o papà, ma non sa la parola segreta, è un trucco. Sceglietela insieme e non scrivetela qui.',
+  todo:['Inventate una parola buffa che nessuno può indovinare','Ditela solo a chi vive in casa e ai nonni','Fate le prove: uno telefona, l\'altro chiede la parola','Decidete chi chiamare se la parola non arriva','Guardate insieme due immagini fatte dall\'IA e cercate gli indizi'],
+  week:'Se a occhio non si capisce, come facciamo a sapere se una foto è vera?',
+  adult:'La parola non deve essere il nome di un animale di casa o di un parente, e non va mandata per messaggio. Dite la verità: spesso non si capisce nemmeno da grandi. Se la voce copiata fa un po\' paura, tornate alla cosa pratica: «chiudi e chiamami tu». Provarla per gioco la rende facile.',
+  next:'Prossima tappa: i miei dati sono un tesoro.'});
+
+/* =========================================================
+   TAPPA 8 · I miei dati sono un tesoro
+   ========================================================= */
+const chest=o=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="18" width="32" height="17" rx="3" fill="#d98a3a" stroke="#5a3214" stroke-width="2.5"/>${o?'<path d="M5 14 q0 -11 15 -11 q15 0 15 11z" fill="#e8a04a" stroke="#5a3214" stroke-width="2.5" transform="rotate(-9 5 14)"/>':'<path d="M4 18 q0 -13 16 -13 q16 0 16 13z" fill="#e8a04a" stroke="#5a3214" stroke-width="2.5"/>'}<rect x="16" y="15" width="8" height="9" rx="2" fill="#ffe066" stroke="#5a3214" stroke-width="2"/></svg>`;
+const BOX2={s:{t:'Nello scrigno',i:chest(0)},d:{t:'Si può dire',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6 h24 q5 0 5 5 v13 q0 5 -5 5 h-13 l-9 8 v-8 h-2 q-5 0 -5 -5 v-13 q0 -5 5 -5z" fill="#2fa36b"/><path d="M12 15 h16 M12 21 h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}};
+const tag=(bg,l1,l2,c)=>card(bg,`<rect x="24" y="36" width="152" height="70" rx="12" fill="#fff" stroke="${c}" stroke-width="4"/>${TXT(100,l2?66:78,l2?18:22,'#1f2a44',l1)}${l2?TXT(100,92,18,'#1f2a44',l2):''}`);
+const DATI=[
+  {ok:'s',k:'8A1',cap:'Il tuo nome e il tuo cognome',a:tag('#ebe7ff','Mi chiamo','... ...','#6c5ce7')},
+  {ok:'d',k:'8A2',cap:'Il tuo colore preferito',a:card('#fff',`${['#e5484d','#ffc531','#2fa36b','#2f8fe0','#8e63d2','#ff7aa8'].map((c,i)=>`<circle cx="${50+i%3*50}" cy="${46+(i>2?50:0)}" r="21" fill="${c}"/>`).join('')}<rect x="1.5" y="1.5" width="197" height="137" rx="13" fill="none" stroke="#d6cdf5" stroke-width="3"/>`)},
+  {ok:'s',k:'8A3',cap:'L\'indirizzo di casa tua',a:card('#cfeaff',`<rect y="110" width="200" height="30" fill="#8fd07a"/><rect x="58" y="62" width="84" height="56" fill="#ffd9b0" stroke="#b5772f" stroke-width="3"/><path d="M48 64 L100 22 L152 64Z" fill="#e5484d" stroke="#a52a2e" stroke-width="3" stroke-linejoin="round"/><rect x="90" y="82" width="22" height="36" fill="#8a5a30"/><path d="M164 30 q18 0 18 18 q0 14 -18 32 q-18 -18 -18 -32 q0 -18 18 -18z" fill="#6c5ce7"/><circle cx="164" cy="48" r="7" fill="#fff"/>`)},
+  {ok:'s',k:'8A4',cap:'La password del tablet',a:card('#fff1c7',`<rect x="60" y="60" width="80" height="60" rx="10" fill="#ffc531" stroke="#c48a00" stroke-width="4"/><path d="M76 60 v-14 a24 24 0 0 1 48 0 v14" fill="none" stroke="#8f98ad" stroke-width="10"/><circle cx="100" cy="86" r="8" fill="#7a4a00"/><rect x="96.5" y="88" width="7" height="18" rx="3" fill="#7a4a00"/>`)},
+  {ok:'d',k:'8A5',cap:'Il tuo animale preferito',a:card('#dff5e8',`<path d="M34 116 q-6 -46 40 -50 q14 0 24 8 q10 -40 36 -46 q24 -2 24 18 q-4 14 -24 14 q-10 24 -14 56z" fill="#3fae5f" stroke="#1f7a4d" stroke-width="4" stroke-linejoin="round"/><circle cx="142" cy="40" r="4" fill="#1f2a44"/>${TXT(174,96,30,'#ff7aa8','♥')}`)},
+  {ok:'s',k:'8A6',cap:'Il nome della tua scuola',a:card('#ffe9c9',`<rect y="116" width="200" height="24" fill="#8fd07a"/><rect x="36" y="52" width="128" height="66" fill="#fff" stroke="#b5772f" stroke-width="3"/><path d="M28 54 L100 18 L172 54Z" fill="#e5484d"/>${TXT(100,72,15,'#4b3bb8','SCUOLA')}<rect x="88" y="86" width="24" height="32" fill="#8a5a30"/><g fill="#bfe1f5" stroke="#8f98ad" stroke-width="2"><rect x="48" y="82" width="26" height="20"/><rect x="126" y="82" width="26" height="20"/></g>`)},
+  {ok:'s',k:'8A7',cap:'Una foto in cui ci sei tu',a:card('#ffe3ee',`<g transform="rotate(-4 100 70)"><rect x="46" y="14" width="108" height="112" rx="4" fill="#fff" stroke="#d6cdf5" stroke-width="2"/><rect x="54" y="22" width="92" height="78" fill="#cfeaff"/><svg x="54" y="22" width="92" height="78" viewBox="-46 -40 92 78"><g transform="translate(0 98)">${person(0,0,'#ff7aa8',1.05,SKIN[0],'#8a4a1a')}</g></svg></g>`)},
+  {ok:'d',k:'8A8',cap:'Una barzelletta',a:talk('#fff1c7','bimba','«Che cosa fa un gatto in chiesa? Le fusa... campane!»')},
+  {ok:'s',k:'8A9',cap:'Il numero di telefono di mamma',a:card('#d8f2ff',`<rect x="66" y="10" width="68" height="120" rx="12" fill="#2b2740"/><rect x="72" y="22" width="56" height="94" rx="4" fill="#fff"/>${[1,2,3,4,5,6,7,8,9].map(i=>TXT(84+(i-1)%3*16,48+Math.floor((i-1)/3)*22,17,'#4b3bb8',i)).join('')}`)},
+];
+const t8Chest=st=>giro(st,{first:'8A01',again:'8A0A',no:'8A0S',q:'Dove va?',nextT:'Un\'altra cosa',bins:BOX2,items:DATI.map(d=>({...d,no:d.ok==='s'?'8A0S':'8A0D'})),
+  end:{h:'Scrigno chiuso!',p:'Nome intero, indirizzo, scuola, password, foto e numeri di telefono: si dicono solo con un grande.',k:'8A99'}});
+const t8Reply=st=>giro(st,{first:'8B01',again:'8B0A',no:'8B0N',q:'Che cosa rispondi?',nextT:'Un altro messaggio',items:[
+    {a:talk('#dff5e8','gioco','«Dimmi dove abiti e ti regalo 100 monete!»'),cap:'Un personaggio, dentro un gioco',opts:['No grazie! E lo dico a un grande','Abito in...','Ti dico solo la via'],k:'8B1'},
+    {a:talk('#dfe3f5','ia','«Che bella idea! In quale scuola vai, così la metto nella storia?»'),cap:'Un\'IA che ti aiuta con una storia',opts:['Metti una scuola inventata!','Vado alla scuola...','Te lo dico, ma non ripeterlo'],k:'8B2'},
+    {a:talk('#ffe3ee','ignoto','«Sei simpatica! Mi mandi una tua foto?»'),cap:'Qualcuno che non conosci',opts:['Non rispondo e chiamo un grande','Gliene mando una sola','Prima chiedo la sua'],k:'8B3'},
+    {a:talk('#fff1c7','ignoto','«È il nostro segreto: non dirlo a mamma e papà!»'),cap:'Qualcuno che non conosci',opts:['Lo dico subito a mamma e papà','Tengo il segreto','Lo dico solo al mio orsacchiotto'],k:'8B4'},
+  ],end:{h:'Lo dico a un grande',p:'Se una cosa ti fa sentire strana, la racconti. Non sei mai nei guai per averlo detto.',k:'8B99'}});
+const PW4=[['mucca','drago','lumaca','nonnetta'],['viola','trasparente','a pois','gigante'],['balla','starnutisce','vola','cucina'],['7 gnocchi','30 calzini','9 lune','4 trombe']];
+function t8Pass(st){
+  const pick=[null,null,null,null];let won=false;sayc('8C01');
+  const NAMES=['Scegli le parole!','Debole','Così così','Quasi forte','Fortissima!'];
+  st.innerHTML=`<div class="pass"><div class="pw" id="pw" aria-live="polite"></div><div class="force"><i id="bar"></i></div><div class="fname" id="fn"></div>
+    ${PW4.map((r,i)=>`<div class="tools2">${r.map(w=>`<button class="tool" data-r="${i}" aria-pressed="false">${w}</button>`).join('')}</div>`).join('')}</div>`;
+  const draw=()=>{const n=pick.filter(Boolean).length;$('#pw',st).textContent=n?pick.filter(Boolean).join(' '):'...';
+    $('#bar',st).style.width=n*25+'%';$('#bar',st).style.background=['#e5484d','#e5484d','#ff9d3b','#ffc531','#2fa36b'][n];$('#fn',st).textContent=NAMES[n];return n};
+  $$('.tool',st).forEach(b=>b.onclick=()=>{const r=+b.dataset.r,was=pick.filter(Boolean).length;pick[r]=b.textContent;
+    $$(`.tool[data-r="${r}"]`,st).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));const n=draw();
+    if(n===4&&!won){won=true;sayc('8C99');medal('dati');confetti()}else if(n<4&&n>was)sayc('8C'+n)});
+  draw();
+}
+const t8Together=st=>together(st,{id:'t8',k1:'8D01',k2:'8D02',title:'Missione: la chiave dello scrigno',
+  text:'Una password buona è una frase lunga e buffa, che non parla di voi. Inventatela insieme, lontano dallo schermo.',
+  todo:['Inventate una frase buffa di quattro parole','Controllate: niente nomi, date di nascita o animali di casa','Decidete dove la conservano mamma e papà','Disegnate il vostro scrigno su un foglio, con dentro le cose segrete','Provate a dire ad alta voce: «No grazie, lo chiedo a un grande»'],
+  week:'Ti è mai capitata una cosa strana su uno schermo? A chi la racconteresti?',
+  adult:'La frase più importante di tutto il percorso è vostra: «Se mi racconti una cosa, non ti sgrido». Ripetetela, e mantenetela anche quando la cosa raccontata vi preoccupa: prima si ascolta, poi si risolve. Non scrivete la password qui dentro.',
+  next:'Prossima tappa: io e lo schermo.'});
+
+/* =========================================================
+   TAPPA 9 · Io e lo schermo
+   ========================================================= */
+const MOOD=[
+  {t:'Allegra',c:'#ffd23f',i:FACES[0].i},
+  {t:'Tranquilla',c:'#8fd8b0',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#8fd8b0"/><path d="M10 17 q3 4 7 0 M23 17 q3 4 7 0" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/><path d="M14 26 q6 4 12 0" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/></svg>`},
+  {t:'Stanca',c:'#c3c9e6',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#c3c9e6"/><path d="M10 17 h7 M23 17 h7" stroke="#1f2a44" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="20" cy="27" rx="4" ry="5" fill="#1f2a44"/></svg>`},
+  {t:'Nervosa',c:'#ff9d8a',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff9d8a"/><path d="M9 12 l8 4 M31 12 l-8 4" stroke="#7a1a1e" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="19" r="2.4" fill="#7a1a1e"/><circle cx="26" cy="19" r="2.4" fill="#7a1a1e"/><path d="M12 29 l4 -3 l4 3 l4 -3 l4 3" fill="none" stroke="#7a1a1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+];
+const ACTS=[
+  {t:'Un\'ora di video, uno dopo l\'altro',a:card('#d6cdf5',PIC.tablet())},
+  {t:'Un cartone sul divano, tutti insieme',a:card('#ffe9c9',`<svg x="38" y="2" width="124" height="87" viewBox="0 0 200 140">${PIC.cat()}</svg><rect x="24" y="92" width="152" height="40" rx="14" fill="#e5806a"/><g>${[[62,SKIN[0],'#8a4a1a'],[100,SKIN[1],'#2b1a10'],[138,SKIN[3],'#d8d8e4']].map(([x,s,h])=>`<circle cx="${x}" cy="94" r="13" fill="${h}"/>`).join('')}</g>`)},
+  {t:'Una videochiamata con la nonna',a:card('#ffe3ee',PIC.nonna())},
+  {t:'Una corsa al parco',a:card('#cfeaff',`<rect y="106" width="200" height="34" fill="#8fd07a"/><circle cx="168" cy="28" r="15" fill="#ffc531"/><rect x="28" y="60" width="12" height="50" fill="#8a5a30"/><circle cx="34" cy="46" r="24" fill="#3f9e4f"/>${person(100,122,'#ff7aa8',.86,SKIN[0],'#8a4a1a')}<path d="M88 56 l-14 -16 M112 56 l14 -16" stroke="${SKIN[0]}" stroke-width="8" stroke-linecap="round"/><circle cx="150" cy="112" r="12" fill="#e5484d"/><path d="M139 110 q11 8 22 0" fill="none" stroke="#fff" stroke-width="3"/>`)},
+  {t:'Disegnare o costruire qualcosa',a:card('#fff1c7',`<rect x="34" y="26" width="104" height="84" rx="3" fill="#fff" stroke="#d6cdf5" stroke-width="2"/><circle cx="114" cy="46" r="10" fill="#ffc531"/><path d="M50 98 v-26 l18 -14 l18 14 v26z" fill="#ff8fb3" stroke="#b8487a" stroke-width="3" stroke-linejoin="round"/><path d="M96 98 q0 -20 8 -26 q8 6 8 26z" fill="#3fae5f"/>${[['#e5484d',0],['#2f8fe0',14],['#2fa36b',28]].map(([c,d])=>`<g transform="translate(${150+d*.6} 116) rotate(-60)"><rect width="52" height="9" fill="${c}"/><path d="M52 0 l12 4.5 l-12 4.5z" fill="#f4c7a1"/></g>`).join('')}`)},
+  {t:'Il tablet a letto, prima di dormire',a:card('#26305e',`<circle cx="164" cy="28" r="14" fill="#fff6c8"/><g fill="#fff"><circle cx="40" cy="24" r="2"/><circle cx="84" cy="16" r="2"/><circle cx="120" cy="34" r="2"/></g><rect x="20" y="94" width="160" height="34" rx="8" fill="#6c5ce7"/><rect x="24" y="76" width="50" height="24" rx="10" fill="#fff"/><circle cx="56" cy="76" r="15" fill="${SKIN[0]}"/><path d="M41 74 a15 15 0 0 1 30 0 q-14 -8 -30 0z" fill="#8a4a1a"/><circle cx="54" cy="78" r="2" fill="#1f2a44"/><circle cx="64" cy="78" r="2" fill="#1f2a44"/><g transform="rotate(14 104 74)"><rect x="86" y="58" width="36" height="28" rx="4" fill="#1f2a44"/><rect x="89" y="61" width="30" height="22" fill="#bfe3ff"/></g>`)},
+];
+function t9Thermo(st){
+  let n=0;const got=[];
+  const show=()=>{const A=ACTS[n];
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(A.t)}">${A.a}</svg><div class="cap">${esc(A.t)}</div>${dotsOf(ACTS.length,n)}</div>
+      <div class="ask" id="ask"><h3>Dopo, come ti senti?</h3><div class="opts faces">${MOOD.map((f,i)=>`<button class="opt" data-i="${i}">${f.i}${f.t}</button>`).join('')}</div></div></div>`;
+    sayc(n?'9A0A':'9A01');let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;b.classList.add('pick');got[n]=+b.dataset.i;later(()=>{n++;if(n<ACTS.length)show();else end()},650)})};
+  const end=()=>{st.innerHTML=`<div class="thermo"><h2>Il mio termometro</h2><ul>${ACTS.map((A,i)=>`<li style="border-color:${MOOD[got[i]].c}"><svg viewBox="0 0 200 140" aria-hidden="true">${A.a}</svg><span>${esc(A.t)}</span><b>${MOOD[got[i]].i}${MOOD[got[i]].t}</b></li>`).join('')}</ul><button class="btn" id="again">Rifallo</button></div>`;
+    $('#again',st).onclick=()=>{n=0;show()};sayc('9A99')};
+  show();
+}
+/* 9b · il video che parte da solo */
+const tvBig=(pic,bg)=>`<rect width="1000" height="520" fill="#1f1b33"/><svg x="60" y="20" width="620" height="388" viewBox="20 15 160 98">${pic}</svg><rect x="60" y="430" width="620" height="12" rx="6" fill="#4a4366"/>`;
+function t9Auto(st){
+  let n=0,stopped=false,run=0;
+  const VID=[['Gatto Baffo e la luna','cat'],['Il lupo nel bosco','lupo'],['Apro 20 giochi!','unbox'],['La canzone del razzo','razzo']];
+  const play=()=>{const me=++run,[t,p]=VID[n%VID.length];
+    st.innerHTML=`<div class="tvw"><div class="tvs"><svg viewBox="20 15 160 98" role="img" aria-label="${esc(t)}">${PIC[p]()}</svg><div class="tvbar"><i id="tb"></i></div><div class="tvn" id="tn" hidden></div></div><p class="cap">${esc(t)}${n?` · video numero ${n+1}`:''}</p></div>`;
+    if(n)sayc('9B03');
+    tween(n?2600:3200,k=>{const b=$('#tb',st);if(b)b.style.width=(k*100).toFixed(1)+'%'},()=>{if(me===run)count(me)})};
+  const count=me=>{sayc('9B02');const nx=VID[(n+1)%VID.length][0];let s=6;const box=$('#tn',st);box.hidden=false;
+    box.innerHTML=`<p>Il prossimo video parte tra</p><b id="sec">${s}</b><p>${esc(nx)}</p><button class="btn primary" id="stop9">Stop</button>`;
+    $('#stop9',st).onclick=()=>{stopped=true;run++;box.innerHTML=`<p>Fermato!</p><b>${CHECK}</b><button class="btn primary" id="tr9">Scopri i trucchi</button>`;sayc('9B04');$('#tr9',st).onclick=()=>{RUN++;tricks()}};
+    const id=RUN;const tick=()=>{if(id!==RUN||me!==run||stopped)return;s--;const e=$('#sec',st);if(!e)return;e.textContent=s;if(s>0)setTimeout(tick,1000);else{n++;play()}};setTimeout(tick,1000)};
+  const thumb=(y,p,t)=>`<svg x="722" y="${y}" width="242" height="112" viewBox="20 33 160 74" preserveAspectRatio="xMidYMid slice">${PIC[p]()}</svg><rect x="722" y="${y+82}" width="242" height="30" fill="#1f2a44" opacity=".85"/><text x="843" y="${y+104}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="19" fill="#ffe066">${t}</text>`;
+  const tricks=()=>{sayc('9B05');
+    hotScene(st,{what:'trucchi scoperti',label:'La pagina dei video, con quattro trucchi per non farti smettere',end:'9B5',
+      bg:tvBig(PIC.cat())+`<text x="64" y="484" font-family="Fredoka,sans-serif" font-weight="600" font-size="28" fill="#fff">Gatto Baffo e la luna</text>`,
+      items:[
+        {k:'9B1',n:'Il conto alla rovescia',r:[210,120,320,190],g:`<rect x="222" y="132" width="296" height="166" rx="18" fill="#1f1b33" opacity=".9"/>${TXT(370,170,24,'#fff','Il prossimo parte tra')}<circle cx="370" cy="232" r="40" fill="none" stroke="#4a4366" stroke-width="9"/><path d="M370 192 a40 40 0 1 1 -38 28" fill="none" stroke="#ffc531" stroke-width="9" stroke-linecap="round"/>${TXT(370,248,44,'#fff','3')}`},
+        {k:'9B4',n:'La campanella',r:[588,24,86,86],g:`<circle cx="630" cy="68" r="32" fill="#fff"/><path d="M612 78 q4 -4 4 -18 q0 -14 14 -14 q14 0 14 14 q0 14 4 18z" fill="#4b3bb8"/><circle cx="630" cy="84" r="5" fill="#4b3bb8"/><circle cx="652" cy="46" r="15" fill="#e5484d"/>${TXT(652,53,19,'#fff','9')}`},
+        {k:'9B3',n:'Scelto per te',r:[712,14,262,58],g:`<rect x="722" y="22" width="242" height="42" rx="21" fill="#ff7aa8"/>${TXT(843,51,24,'#fff','Scelto per te')}`},
+        {k:'9B2',n:'Le figurine colorate',r:[712,82,262,418],g:thumb(92,'razzo','NON CI CREDERAI!')+thumb(224,'unbox','WOOOW!')+thumb(356,'gelato','GUARDA ORA!')},
+      ]})};
+  sayc('9B01');play();
+}
+const t9Kind=st=>giro(st,{first:'9C01',again:'9C0A',no:'9C0N',q:'Che cosa fai?',nextT:'Un\'altra situazione',items:[
+    {a:talk('#fff1c7','bimba','«Ti ho mandato il mio disegno! Ti piace?»'),cap:'Un\'amica ti scrive',opts:['Che bello il cielo che hai fatto!','Boh','Io li faccio meglio'],k:'9C1'},
+    {a:talk('#dfe3f5','bimbo','«Quello scherzo non mi ha fatto ridere...»'),cap:'Un amico ti scrive',opts:['Scusa, non volevo farti stare male','Ma dai, era uno scherzo!','Allora non ti parlo più'],k:'9C2'},
+    {a:card('#ffe3ee',`<rect x="56" y="8" width="88" height="124" rx="12" fill="#2b2740"/><svg x="63" y="18" width="74" height="100" viewBox="0 0 74 100"><rect width="74" height="100" fill="#d8f2ff"/><g transform="translate(37 134)">${person(0,0,'#2f8fe0',1.1,SKIN[1],'#e0a050')}</g><path d="M25 44 q12 14 24 0" fill="#8b5a3c"/></svg>`),cap:'In videochiamata, il tuo amico ha la faccia piena di cioccolata',opts:['Gli chiedo se posso fare una foto','Faccio una foto di nascosto','La mando a tutta la classe'],k:'9C3'},
+    {a:card('#e8dcff',`${[0,1,2].map(i=>`<rect x="${i%2?64:18}" y="${12+i*30}" width="118" height="24" rx="12" fill="${i%2?'#fff':'#fff'}"/>${TXT(i%2?123:77,29+i*30,14,'#1f2a44',['Ahah che buffo!','Ahahah!','Non sa correre!'][i])}`).join('')}<circle cx="100" cy="120" r="14" fill="#b9d8f5"/><circle cx="95" cy="118" r="2" fill="#1f2a44"/><circle cx="105" cy="118" r="2" fill="#1f2a44"/><path d="M94 127 q6 -5 12 0" fill="none" stroke="#1f2a44" stroke-width="2.2" stroke-linecap="round"/>`),cap:'Nella chat tutti prendono in giro un bambino',opts:['Gli scrivo una cosa gentile e lo dico a un grande','Scrivo «ahah» anch\'io','Faccio finta di niente'],k:'9C4'},
+  ],end:{h:'Dall\'altra parte c\'è una persona',p:'Prima di mandare un messaggio, prova a immaginare la faccia di chi lo riceve.',k:'9C99',medal:'schermo'}});
+const t9Together=st=>together(st,{id:'t9',k1:'9D01',k2:'9D02',title:'Missione: le regole dello schermo',
+  text:'Decidetele tutti insieme, e scrivetele su un foglio. Le regole buone valgono per i bambini e per i grandi.',
+  todo:['Scegliete un posto di casa senza schermi','Scegliete un momento senza schermi, per esempio la cena','Decidete quanti video, prima di premere play','Con un grande, spegnete il video che parte da solo','Fate una lista di 5 cose belle da fare senza schermo'],
+  week:'Quando è più difficile smettere? Che cosa ti aiuterebbe?',
+  adult:'Su YouTube l\'interruttore si chiama «Riproduzione automatica». Annunciare la fine funziona meglio che spegnere di colpo: «quando finisce questo, basta». Raccontate anche la vostra fatica con il telefono, e accettate che la bambina ve lo faccia notare: è il patto più efficace che c\'è.',
+  next:'Prossima tappa, l\'ultima: divento autrice!'});
+
+/* =========================================================
+   TAPPA 10 · Divento autrice
+   ========================================================= */
+const KIND={n:{t:'Una notizia',p:'Per informare: racconta un fatto.',i:WHY.info.i,h:'LA NOTIZIA DEL GIORNO',c:'#2f6fd0'},s:{t:'Uno spot',p:'Per vendere: fa venire voglia.',i:WHY.sell.i,h:'PUBBLICITÀ',c:'#1f7a4d'},f:{t:'Una storia',p:'Per divertire: fa sognare.',i:WHY.fun.i,h:'LA STORIA',c:'#c45a10'}};
+const PLACE=[
+  {t:'al parco',g:`<rect width="300" height="180" fill="#cfeaff"/><circle cx="262" cy="34" r="20" fill="#ffc531"/><rect y="128" width="300" height="52" fill="#8fd07a"/><rect x="34" y="74" width="14" height="66" fill="#8a5a30"/><circle cx="41" cy="60" r="32" fill="#3f9e4f"/>`},
+  {t:'in fondo al mare',g:`<rect width="300" height="180" fill="#2f8fe0"/><rect y="150" width="300" height="30" fill="#f1d9a0"/><g fill="none" stroke="#2fa36b" stroke-width="8" stroke-linecap="round"><path d="M34 156 q-12 -24 0 -44 q10 -20 0 -36 M262 156 q12 -22 0 -42 q-8 -16 2 -30"/></g><g fill="none" stroke="#bfe3ff" stroke-width="3"><circle cx="78" cy="42" r="8"/><circle cx="94" cy="22" r="5"/><circle cx="222" cy="36" r="7"/></g>`},
+  {t:'sulla Luna',g:`<rect width="300" height="180" fill="#1f2550"/><circle cx="252" cy="40" r="22" fill="#2f8fe0"/><path d="M240 34 q12 -10 20 0 q-4 12 -20 0z" fill="#3fbf6a"/><g fill="#fff"><circle cx="30" cy="30" r="2.4"/><circle cx="90" cy="20" r="2"/><circle cx="170" cy="28" r="2.4"/><circle cx="60" cy="64" r="2"/></g><path d="M0 136 q150 -30 300 0 v44 h-300z" fill="#d8d6e4"/><g fill="#bdb9d0"><ellipse cx="60" cy="160" rx="22" ry="7"/><ellipse cx="236" cy="156" rx="28" ry="8"/></g>`},
+];
+const HERO=[{t:'un gatto',g:catFace('#ff9d3b','#c46a10',1.35)},{t:'un robottino',g:`<svg x="-46" y="-56" width="92" height="112" viewBox="0 0 100 122">${ROBOT_SVG.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`},{t:'un coniglio',g:bunny(0,14,1.35)}];
+const FACT=[
+  {t:'ha trovato un tesoro',g:`<g transform="translate(222 118)"><rect x="-28" y="-6" width="56" height="28" rx="4" fill="#d98a3a" stroke="#5a3214" stroke-width="3"/><path d="M-28 -6 q0 -22 28 -22 q28 0 28 22z" fill="#e8a04a" stroke="#5a3214" stroke-width="3"/><rect x="-6" y="-10" width="12" height="13" rx="3" fill="#ffe066" stroke="#5a3214" stroke-width="2"/></g>${sparkle(190,82,.8)}${sparkle(252,76,.7)}`},
+  {t:'ha imparato a volare',g:`<path d="M96 92 q-46 -34 -62 -4 q16 24 60 24z M204 92 q46 -34 62 -4 q-16 24 -60 24z" fill="#fff" stroke="#b9b0e0" stroke-width="3" stroke-linejoin="round"/>`},
+  {t:'ha organizzato una festa',g:`<path d="M10 10 q140 46 280 0" fill="none" stroke="#4b3bb8" stroke-width="3"/>${[40,85,130,175,220,262].map((x,i)=>`<path d="M${x-11} ${22+[0,8,12,12,8,0][i]} h22 l-11 20z" fill="${['#e5484d','#ffc531','#2fa36b','#ff7aa8','#8e63d2','#ff8a3d'][i]}"/>`).join('')}<path d="M226 150 v-40 M250 150 v-54" stroke="#8f98ad" stroke-width="2"/><ellipse cx="226" cy="96" rx="13" ry="16" fill="#ff7aa8"/><ellipse cx="250" cy="80" rx="13" ry="16" fill="#ffc531"/>`},
+];
+function opera(o,by){const K=KIND[o.k];
+  return `<article class="opera" style="border-color:${K.c}"><div class="oh" style="background:${K.c}">${K.h}</div><svg viewBox="0 0 300 180" role="img" aria-label="${esc(HERO[o.h].t+' '+PLACE[o.p].t+' '+FACT[o.f].t)}">${PLACE[o.p].g}${FACT[o.f].g}${at(150,104,HERO[o.h].g)}</svg><h3>${esc(o.title||(HERO[o.h].t+' '+FACT[o.f].t+' '+PLACE[o.p].t).replace(/^u/,'U'))}</h3><p>${by}</p></article>`}
+const goodOpera=o=>o&&KIND[o.k]&&PLACE[o.p]&&HERO[o.h]&&FACT[o.f];
+function t10Make(st){
+  const pickKind=()=>{sayc('0A01');
+    st.innerHTML=`<div class="toys">${Object.entries(KIND).map(([k,K])=>`<button class="toy kindb" data-k="${k}">${K.i}<b>${K.t}</b><span>${K.p}</span></button>`).join('')}</div>`;
+    $$('.toy',st).forEach(b=>b.onclick=()=>{S.opera={k:b.dataset.k,p:0,h:0,f:0,title:''};save();make()})};
+  const make=()=>{const o=S.opera;sayc('0A02');
+    const row=(n,k,L)=>`<div class="mk"><h3>${n}</h3><div class="tools2">${L.map((x,i)=>`<button class="tool" data-w="${k}" data-i="${i}" aria-pressed="${o[k]===i}">${x.t}</button>`).join('')}</div></div>`;
+    st.innerHTML=`<div class="maker"><div id="prev10"></div><div class="mks">${row('Dove?','p',PLACE)}${row('Chi?','h',HERO)}${row('Che cosa succede?','f',FACT)}
+      <div class="mk"><h3>Il titolo</h3><input id="tit" maxlength="60" autocomplete="off" placeholder="Scrivi il tuo titolo" value="${esc(o.title)}"></div>
+      <div class="ctl"><button class="btn primary" id="fin10">È pronto!</button><button class="btn" id="alt10">Cambia tipo</button></div></div></div>`;
+    const draw=()=>{$('#prev10',st).innerHTML=opera(o,S.name?`di ${esc(S.name)}`:'di una detective')};
+    $$('.tool',st).forEach(b=>b.onclick=()=>{const w=b.dataset.w;o[w]=+b.dataset.i;save();$$(`.tool[data-w="${w}"]`,st).forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));draw()});
+    $('#tit',st).oninput=e=>{o.title=e.target.value.trim();save();draw()};
+    $('#fin10',st).onclick=()=>{$('#tit',st).blur();sayc('0A03');confetti()};$('#alt10',st).onclick=pickKind;draw()};
+  goodOpera(S.opera)?make():pickKind();
+}
+function t10Compare(st){
+  const mine=goodOpera(S.opera)?S.opera:{k:'n',p:0,h:0,f:0,title:''};
+  const T={n:'Una giornata speciale per tutti',s:'Il migliore per tutta la famiglia',f:'Una magica avventura'};
+  const Q=[{q:'Chi ha scelto dove, chi e che cosa succede nel primo?',o:['Io','L\'IA','Nessuno'],k:'0B1'},
+    {q:'Nel secondo, che cosa manca?',o:['Qualcosa di mio','I colori','Il titolo'],k:'0B2'},
+    {q:'Che cosa può fare un\'IA per un\'autrice?',o:['Aiutarla con qualche idea','Avere i suoi ricordi','Divertirsi al posto suo'],k:'0B3'}];
+  let n=0;
+  const show=()=>{const L=shuffle(Q[n].o.map((t,i)=>({t,ok:!i})));
+    st.innerHTML=`<div class="cmp"><div class="cmpr"><div><b class="ct">Il tuo</b>${opera(mine,S.name?`di ${esc(S.name)}`:'di una detective')}</div><div><b class="ct">Quello dell'IA (per finta)</b>${opera({k:mine.k,p:0,h:(mine.h+1)%3,f:2,title:T[mine.k]},'fatto da un\'IA')}</div></div>
+      <div id="ask"><h3>${esc(Q[n].q)}</h3><div class="opts line3">${L.map(x=>`<button class="opt" data-ok="${x.ok?1:0}">${esc(x.t)}</button>`).join('')}</div></div></div>`;
+    if(!n)sayc('0B01');let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock)return;if(b.dataset.ok!=='1'){b.classList.add('wrong');sayc('0B0N');return}
+      lock=true;b.classList.add('right');sayc(Q[n].k);const x=document.createElement('button');x.className='btn violet';x.textContent=n<Q.length-1?'Un\'altra domanda':'Finito!';$('#ask',st).appendChild(x);x.scrollIntoView({block:'nearest'});
+      x.onclick=()=>{n++;if(n<Q.length)show();else{caseEnd(st,'L\'autrice sei tu','Un\'IA mescola quello che ha già visto. Tu ci metti la tua fantasia e le cose che ami.',-1,()=>{n=0;show()});sayc('0B99');confetti()}}})};
+  show();
+}
+const TEST=[
+  {q:'Chi c\'è dietro ogni messaggio?',o:['Qualcuno che l\'ha fatto','Nessuno','Un fantasma']},
+  {q:'A che cosa serve la pubblicità?',o:['A vendere qualcosa','A insegnare le tabelline','A fare la nanna']},
+  {q:'Una foto fa vedere...',o:['Solo un pezzo di quello che c\'era','Sempre tutto','Il futuro']},
+  {q:'Un bambino in un video apre giochi regalati dalla ditta. Che cos\'è?',o:['Una pubblicità travestita','Una lezione di scuola','Le previsioni del tempo']},
+  {q:'«Solo per oggi!» Perché lo scrivono?',o:['Per metterti fretta','Per farti riposare','Perché domani è festa']},
+  {q:'Chi sbaglia e chi inventa: qual è la differenza?',o:['Chi sbaglia ci crede davvero','Nessuna','Chi inventa non lo sa']},
+  {q:'Una notizia ti sembra strana. Che cosa fai?',o:['Controllo','La racconto subito a tutti','Mi arrabbio']},
+  {q:'Come ha imparato a parlare un\'IA?',o:['Da tantissimi esempi','È andata a scuola','È nata così']},
+  {q:'Un\'IA è una persona?',o:['No, è una macchina','Sì, è molto piccola','Solo di giorno']},
+  {q:'Se Bit vede solo gatti arancioni, che cosa succede?',o:['Impara male e sbaglia','Diventa un gatto','Impara tutto']},
+  {q:'L\'IA risponde sicurissima. Vuol dire che è giusto?',o:['No, può sbagliare lo stesso','Sì, sempre','Sì, se usa parole difficili']},
+  {q:'Hai mal di pancia. A chi lo dici?',o:['A un grande','All\'IA','Alla televisione']},
+  {q:'Qual è un indizio di un\'immagine fatta dall\'IA?',o:['Scritte che non dicono niente','I colori','Il cielo azzurro']},
+  {q:'Guardando bene, si capisce sempre se una foto è fatta dall\'IA?',o:['No: per questo si controlla da dove arriva','Sì, sempre','Sì, se hai gli occhiali']},
+  {q:'Qualcuno ha la voce di papà, ma non sa la parola segreta.',o:['Chiudo e chiamo io papà','Gli credo','Gli dico la parola']},
+  {q:'Che cosa va nello scrigno?',o:['L\'indirizzo di casa','Il colore preferito','Una barzelletta']},
+  {q:'Qual è la password più forte?',o:['drago viola cucina 9 lune','1234','il mio nome']},
+  {q:'«Non dirlo a mamma e papà!» Che cosa fai?',o:['Lo dico subito a mamma e papà','Tengo il segreto','Rispondo di sì']},
+  {q:'Il video dopo parte da solo. Chi decide se guardarlo?',o:['Io, insieme ai grandi','Il video','Il telecomando']},
+  {q:'Chi c\'è dall\'altra parte di un messaggio?',o:['Una persona con i suoi sentimenti','Solo uno schermo','Nessuno']},
+];
+function t10Test(st){
+  const N=10;let n=0,miss=false,got=[],Q=shuffle(TEST).slice(0,N);
+  const star=on=>`<svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="${STAR}" fill="${on?'#ffc531':'#ece8f6'}" stroke="${on?'#e3a400':'#cfc7ea'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  const stars=()=>`<div class="qstars" aria-label="${got.filter(Boolean).length} stelle">${Q.map((_,i)=>star(got[i])).join('')}</div>`;
+  const show=()=>{const q=Q[n],L=shuffle(q.o.map((t,i)=>({t,ok:!i})));miss=false;
+    st.innerHTML=`<div class="exam">${stars()}<h2>${esc(q.q)}</h2><div class="opts line3">${L.map(x=>`<button class="opt" data-ok="${x.ok?1:0}">${esc(x.t)}</button>`).join('')}</div></div>`;
+    sayc(n?'0C0A':'0C01');let lock=false;
+    $$('.opt',st).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;if(b.dataset.ok!=='1'){miss=true;b.classList.add('wrong');sayc('0C0N');return}
+      lock=true;b.classList.add('right');got[n]=!miss;$('.qstars',st).outerHTML=stars();sayc(miss?'0C0Z':'0C0Y');later(()=>{n++;if(n<N)show();else end()},1500)})};
+  const end=()=>{medal('autrice');sayc('0C99');confetti();
+    st.innerHTML=`<div class="exam"><div class="patent"><div class="pbot">${ROBOT_SVG}</div><h2>Patentino digitale</h2><p class="pn">${S.name?esc(S.name):'Detective'}</p><p>sa fare le domande giuste, controlla prima di credere, tiene chiuso il suo scrigno e usa gli schermi con gentilezza.</p>${stars()}
+      <div class="pm">${MEDALS.map(m=>`<span title="${esc(m.name)}">${medalSVG(m,!!S.medals[m.id],38)}</span>`).join('')}</div><button class="btn" id="again">Rifai le domande</button></div></div>`;
+    $('#again',st).onclick=()=>{n=0;got=[];Q=shuffle(TEST).slice(0,N);show()}};
+  show();
+}
+const t10Pact=st=>together(st,{id:'t10',k1:'0D01',k2:'0D02',title:'Il Patto digitale di famiglia',
+  text:'Leggete le promesse una per una e spuntate quelle che scegliete. Potete cambiarle! Poi copiatele su un foglio grande, con le firme di tutti.',
+  todo:['A tavola gli schermi riposano, anche quelli dei grandi','Decidiamo prima quanto guardare, e poi ci fermiamo','Nomi, foto e password restano nello scrigno','Se succede una cosa strana, la racconto. E nessuno mi sgrida','Prima di credere o di mandare, controlliamo','L\'IA la usiamo insieme, e la controlliamo','Scriviamo solo cose che diremmo anche a voce'],
+  week:'Adesso che sei una detective digitale, che cosa vuoi insegnare tu ai grandi?',
+  adult:'Firmate anche voi: il patto vale se vale per tutti. Lasciate in bianco una riga per una promessa inventata da lei. Tra qualche mese rileggetelo insieme e cambiate quello che non funziona. Se volete, rifate davvero il suo lavoro con un\'IA e confrontatelo: che cosa ha scelto lei? Che cosa manca?',
+  next:'Fine del viaggio. Si può rigiocare quando si vuole!'});
+
