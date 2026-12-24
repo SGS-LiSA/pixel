@@ -1,5 +1,5 @@
 /* Con internet apre sempre la versione più nuova; senza internet (o se la rete è lenta) usa la copia salvata. */
-const CACHE='pixel-2d8a55ce';
+const CACHE='pixel-57e5e107';
 const FILES=['./','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pixel-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
