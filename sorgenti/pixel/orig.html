@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Detective digitali con Pixel</title>
+<meta name="claude:search" content="Percorso interattivo per bambini sui messaggi e sui media, guidato da un robottino parlante. Si trovano i messaggi in una strada, si scopre chi li ha fatti e perché, si sposta la cornice di una foto per cambiare la storia e si ritocca un panino da pubblicità. Colori vivaci, bottoni grandi, medaglie e missioni da fare insieme a un grande, pensato per tablet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lexend:wght@300;400;500;600&display=swap">
+<style>
+/* VOICE: un libro-gioco tenero e curioso, come Il viaggio di Gocciolina, ma con un robottino.
+   IDEA: il taccuino del detective: ogni tappa è un caso, con indizi da toccare e una missione da fare in casa.
+   PICTURE: scene disegnate grandi (una strada, un parco, un panino) che si toccano e si spostano.
+   COLOUR/TYPE: lilla e viola del robottino, giallo per i bottoni importanti; Fredoka per i titoli, Lexend per il testo.
+   LAYOUT: barra tappe in alto, palcoscenico al centro, Pixel che parla in basso. Un solo tema chiaro, voluto. */
+:root{
+  --sky:#ece8ff; --panel:#ffffff; --line:#d6cdf5; --ink:#1f2a44; --ink2:#4f5878;
+  --main:#6c5ce7; --main2:#4b3bb8; --leaf:#2fa36b; --sun:#ffc531; --sun2:#e3a400; --pink:#ff7aa8; --bad:#e5484d;
+  --fd:'Fredoka','Arial Rounded MT Bold',ui-rounded,system-ui,sans-serif;
+  --fb:'Lexend','Avenir Next',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--fb);font-size:17px;line-height:1.45;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--main2);outline-offset:3px}
+h2,h3{font-family:var(--fd);font-weight:600;text-wrap:balance;margin:0}
+.app{min-height:100%;display:flex;flex-direction:column;gap:12px;max-width:1180px;margin:0 auto;
+  padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* barra in alto */
+.top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto}
+.brand svg{width:34px;height:42px}
+.brand h1{font-family:var(--fd);font-weight:600;font-size:1.45rem;margin:0;color:var(--main2)}
+.chapters{display:flex;gap:4px;flex-wrap:wrap}
+.chap{border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 10px;min-height:44px;
+  font-family:var(--fd);font-weight:500;font-size:.95rem;display:flex;align-items:center;gap:6px}
+.chap .dot{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.chap .dot.on{background:var(--sun)}
+.chap[aria-current="step"]{background:var(--main);border-color:var(--main2);color:#fff}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.medals{display:flex;gap:2px;align-items:center}
+.iconbtn{border:2px solid var(--line);background:var(--panel);border-radius:999px;min-height:44px;padding:6px 12px;
+  display:flex;align-items:center;gap:6px;font-family:var(--fd);font-weight:500}
+.iconbtn[aria-pressed="true"]{background:var(--sun);border-color:var(--sun2)}
+
+/* palcoscenico */
+.stage{flex:1;min-height:440px;position:relative;background:var(--panel);border:3px solid var(--line);border-radius:26px;
+  overflow:hidden;display:flex;flex-direction:column}
+.scene-wrap{flex:1;position:relative;min-height:300px}
+.scene-wrap>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hot{cursor:pointer}
+.hot .ring{fill:none;stroke:#ffb300;stroke-width:5;stroke-dasharray:12 9;animation:pulse 1.3s ease-in-out infinite}
+.hot.found .ring{display:none}
+.hot .tick{display:none}
+.hot.found .tick{display:inline}
+@keyframes pulse{50%{opacity:.25;stroke-width:9}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 0;position:relative;z-index:3}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:5px 12px;
+  font-family:var(--fd);font-weight:500;background:var(--panel)}
+.chip.ok{border-color:var(--leaf);background:#e6f7ee}
+.chip.now{border-color:var(--sun2);background:#fff4cf}
+.chip .n{width:24px;height:24px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:.85rem}
+.chip.ok .n{background:var(--leaf);color:#fff}
+.chip.now .n{background:var(--sun)}
+
+/* Pixel che parla */
+.guide{display:flex;align-items:flex-end;gap:12px}
+.mascot{width:78px;flex:none}
+.mascot svg{display:block;width:100%;height:auto}
+.mascot.talk svg{animation:hop .55s ease}
+@keyframes hop{30%{transform:translateY(-10px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.lamp{animation:lamp 2.4s ease-in-out infinite}
+@keyframes lamp{50%{fill:#ff7aa8}}
+.bubble{flex:1;min-width:0;background:var(--panel);border:3px solid var(--line);border-radius:22px;border-bottom-left-radius:6px;
+  padding:12px 14px 12px 18px;display:flex;gap:10px;align-items:center;min-height:80px}
+#say{flex:1;min-width:0;font-size:1.1rem}
+#say b{color:var(--main2);font-weight:600}
+.navbtns{display:flex;gap:8px;flex:none}
+.btn{border:3px solid var(--line);border-radius:18px;padding:10px 18px;min-height:54px;background:var(--panel);
+  font-family:var(--fd);font-weight:600;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--sun);border-color:var(--sun2);color:#3b2a00}
+.btn.violet{background:var(--main);border-color:var(--main2);color:#fff}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.round{width:54px;padding:0;border-radius:50%}
+
+/* ciao */
+.hello{flex:1;display:flex;align-items:center;justify-content:center;gap:32px;padding:24px;flex-wrap:wrap}
+.bigmascot{width:min(200px,38vw)}
+.bigmascot svg{width:100%;height:auto;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.card{max-width:460px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:2rem;color:var(--main2)}
+.card label{font-family:var(--fd);font-size:1.2rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:160px;font:inherit;font-size:1.25rem;padding:10px 14px;border:3px solid var(--line);border-radius:16px;min-height:54px}
+.card p{margin:0;color:var(--ink2)}
+.trail{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.trail li{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:.78rem;line-height:1.15;color:var(--ink2)}
+.trail .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-weight:600;background:#eeeaf8;color:#a59fc0;border:2px dashed #cfc7ea}
+.trail li.open .n{background:var(--main);color:#fff;border:2px solid var(--main2)}
+.trail li.open{color:var(--ink)}
+
+/* tappa 1: domande del detective */
+.qcards{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px;align-content:center}
+.qcard{border:3px solid var(--line);border-radius:22px;background:#f7f5ff;min-height:250px;padding:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center}
+.qcard svg{width:84px;height:84px}
+.qcard h3{font-size:1.3rem;color:var(--main2)}
+.qcard p{margin:0;font-size:.95rem;color:var(--ink2)}
+.qcard .hide{font-family:var(--fd);font-size:2.6rem;color:#b9b0e0}
+.qcard.open{background:#fff;border-color:var(--main)}
+
+/* gioco chi e perché */
+.game{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px;align-items:center}
+.pic{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.pic svg{width:100%;max-width:420px;height:auto;display:block}
+.pic .cap{font-family:var(--fd);font-size:1.3rem;font-weight:500;text-align:center;text-wrap:balance}
+.ask{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ask h3{font-size:1.5rem}
+.opts{display:grid;gap:10px}
+.opt{border:3px solid var(--line);background:#f7f5ff;border-radius:18px;padding:10px 14px;min-height:60px;font-family:var(--fd);font-size:1.15rem;font-weight:500;
+  display:flex;align-items:center;gap:10px;text-align:left}
+.opt svg{width:36px;height:36px;flex:none}
+.opt.right{border-color:var(--leaf);background:#dff5e8}
+.opt.wrong{border-color:var(--bad);background:#fde8e8;opacity:.55;animation:shake .4s}
+.opt.pick{border-color:var(--main);background:#ebe7ff}
+.whys{grid-template-columns:repeat(2,minmax(0,1fr))}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--main)}
+.dots i.ok{background:var(--leaf)}
+.faces{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* missione insieme */
+.together{flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;padding:18px;overflow:auto}
+.box{border:3px solid var(--line);border-radius:22px;padding:16px 18px;background:#f7f5ff;display:flex;flex-direction:column;gap:10px}
+.box h3{font-size:1.35rem;color:var(--main2)}
+.box p{margin:0}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.todo button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:3px solid var(--line);border-radius:16px;background:#fff;padding:6px 12px;min-height:46px;font-size:1rem}
+.todo .sq{width:30px;height:30px;border-radius:9px;border:3px solid var(--line);flex:none;display:grid;place-items:center}
+.todo button[aria-pressed="true"]{border-color:var(--leaf);background:#e6f7ee}
+.todo button[aria-pressed="true"] .sq{background:var(--leaf);border-color:var(--leaf)}
+.box.week{background:#fff8dc;border-color:#f1d27a}
+.box.week h3{color:#8a5a00}
+.box.week .q{font-family:var(--fd);font-size:1.45rem;font-weight:500;line-height:1.25;text-wrap:balance}
+.box.adult{background:#fff;border-style:dashed}
+.box.adult h3{font-size:1.1rem;color:var(--ink2)}
+.box.adult p{font-size:.95rem;color:var(--ink2)}
+.next{font-family:var(--fd);color:var(--main2);font-size:1.1rem}
+
+/* tappa 2: indovina e cornice */
+.guess{flex:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;padding:18px;align-items:center}
+.photo{background:#fff;padding:12px 12px 40px;border-radius:6px;box-shadow:0 6px 22px #2b205e33;transform:rotate(-1.5deg);position:relative;min-width:0}
+.photo svg{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#eee}
+.photo .pcap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:var(--fd);font-size:1.1rem;color:var(--ink2)}
+.framewrap{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px;min-height:0}
+.park{position:relative;flex:1;min-height:240px}
+.park svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.album{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.pol{background:#fff;padding:6px 6px 26px;border-radius:4px;box-shadow:0 4px 12px #2b205e30;width:150px;position:relative}
+.pol:nth-child(odd){transform:rotate(-2deg)}.pol:nth-child(even){transform:rotate(2deg)}
+.pol svg{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#eeeaf8;border-radius:2px}
+.pol span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:var(--fd);font-size:.95rem}
+.pol.empty svg{opacity:.5}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* ritocco */
+.retouch{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px}
+.pair{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;min-height:0}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.side h3{font-size:1.3rem}
+.side svg{width:100%;max-width:380px;height:auto;display:block;border-radius:18px;transition:filter .5s}
+.tools2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tool{border:3px solid var(--line);background:#f7f5ff;border-radius:16px;padding:8px 14px;min-height:52px;font-family:var(--fd);font-weight:500;font-size:1.05rem}
+.tool[aria-pressed="true"]{background:var(--main);border-color:var(--main2);color:#fff}
+
+.toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;
+  border-radius:999px;padding:10px 20px 10px 12px;display:flex;align-items:center;gap:10px;font-family:var(--fd);font-size:1.15rem;
+  max-width:calc(100% - 32px);box-shadow:0 8px 24px #0003;animation:pop .5s ease}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.conf{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;z-index:30;pointer-events:none;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),900px) rotate(600deg)}}
+.confirm{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(236,232,255,.95)}
+.confirm-box{background:var(--panel);border:3px solid var(--line);border-radius:24px;padding:22px;max-width:440px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.confirm-box h2{font-size:1.6rem;color:var(--main2)}
+.confirm-box p{margin:0;color:var(--ink2)}
+@media (min-height:600px){.app{height:100vh;height:100dvh}.stage{min-height:0}}
+.stage>*{min-height:0}
+.game,.guess,.retouch,.qcards,.hello{overflow:auto}
+.placeholder{font-family:var(--fd);font-size:1.3rem;color:var(--ink2);text-align:center;max-width:22ch;margin:auto}
+
+@media (max-width:900px){
+  .qcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qcard{min-height:190px}
+}
+@media (max-width:820px){
+  .game,.guess,.together{grid-template-columns:minmax(0,1fr)}
+  .pic svg{max-width:340px}
+  .photo{max-width:420px;margin:0 auto;width:100%}
+}
+@media (max-width:640px){
+  .guide{flex-wrap:wrap}
+  .mascot{width:54px}
+  .navbtns{width:100%}
+  .navbtns .btn{flex:1}
+  .brand h1{font-size:1.2rem}
+  #say{font-size:1rem}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .whys,.faces{grid-template-columns:minmax(0,1fr)}
+  .pol{width:120px}
+  .trail{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gBot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9bfff"/><stop offset="1" stop-color="#8a7cf0"/></linearGradient>
+  <radialGradient id="gGlow" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#4a3d7a"/><stop offset="1" stop-color="#140f26"/></radialGradient>
+</defs></svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand" id="brand"></div>
+    <nav class="chapters" id="chapters" aria-label="Tappe"></nav>
+    <div class="tools">
+      <div class="medals" id="medals" aria-label="Medaglie"></div>
+      <button class="iconbtn" id="voiceBtn" aria-pressed="false" hidden></button>
+      <button class="iconbtn" id="resetBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ricomincia</span></button>
+    </div>
+  </header>
+  <main class="stage" id="stage"></main>
+  <footer class="guide">
+    <div class="mascot" id="mascot"></div>
+    <div class="bubble">
+      <div id="say" aria-live="polite"></div>
+      <button class="btn round" id="listen" aria-label="Ascolta" hidden></button>
+    </div>
+    <div class="navbtns">
+      <button class="btn" id="prev">Indietro</button>
+      <button class="btn primary" id="next">Avanti</button>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<!-- Tutte le frasi del robottino, con il loro codice: sono le stesse del copione da registrare.
+     {nome} = il nome della bambina (o "detective"), {robot} = il nome del robottino. -->
+<script type="application/json" id="lines">[
+["C01","Ciao! Sono <b>{robot}</b>, un robottino. Intorno a noi ci sono tantissimi messaggi: video, foto, pubblicità… Vuoi diventare <b>detective</b> insieme a me? Come ti chiami?"],
+["C02","Che bel nome, <b>{nome}</b>! Premi <b>Avanti</b> e cominciamo la prima tappa."],
+["C03","Va bene anche senza nome, detective! Premi <b>Avanti</b> e cominciamo la prima tappa."],
+
+["A01","Guarda questa strada: è piena di <b>messaggi</b>! Un messaggio è qualcosa che qualcuno ha fatto apposta per dirci qualcosa. <b>Toccali tutti</b>: sono 6!"],
+["A02","Il cartello dice: «Attenzione, qui si attraversa!». L'ha messo chi si prende cura delle strade."],
+["A03","Un cartellone con un gelato gigante! Qualcuno l'ha messo lì perché ti venga voglia di comprarlo."],
+["A04","Nella vetrina c'è un televisore con un cartone animato. Anche il cartone è un messaggio: l'hanno disegnato delle persone."],
+["A05","Nella cassetta della posta c'è una cartolina! Qualcuno ha scritto per dire «ti penso»."],
+["A06","All'edicola ci sono i giornali. Raccontano cosa è successo e che tempo farà."],
+["A07","Sulla panchina c'è un tablet con un video. Chi l'avrà fatto? Lo scopriremo con le domande del detective!"],
+["A08","Li hai trovati tutti, {nome}! Dietro ogni messaggio c'è <b>qualcuno</b> che l'ha fatto, <b>apposta</b>. Premi <b>Avanti</b>."],
+
+["D01","Un detective fa sempre <b>4 domande</b>. Tocca le carte per scoprirle!"],
+["D02","<b>Chi l'ha fatto?</b> Una persona, una ditta, la nonna, il Comune… Dietro ogni messaggio c'è sempre qualcuno."],
+["D03","<b>Per chi è?</b> Per i bambini, per i grandi, per tutti? Chi fa un messaggio pensa sempre a chi lo guarderà."],
+["D04","<b>Perché l'ha fatto?</b> Per informare, per divertire, per vendere, o per stare vicino a qualcuno. A volte per più cose insieme!"],
+["D05","<b>Come mi fa sentire?</b> Allegra, curiosa, con la voglia di qualcosa? Chi fa i messaggi sceglie colori e musica apposta."],
+["D06","Ecco le 4 domande del detective! Premi <b>Avanti</b> e mettiamole alla prova."],
+
+["G00","Ora tocca a te, detective! Guarda il messaggio e rispondi: <b>chi l'ha fatto?</b>"],
+["G0Q","Giusto! E <b>perché</b> l'ha fatto? Scegli un bottone."],
+["G0N","Mmm, non credo. Guarda bene e riprova!"],
+["G0W","Pensaci ancora: secondo te a cosa serve questo messaggio?"],
+["G0A","Ecco il prossimo messaggio. <b>Chi l'ha fatto?</b>"],
+["G1","Esatto! Il cartone l'hanno disegnato delle persone, per <b>divertire</b> i bambini."],
+["G2","Esatto! La pubblicità serve a <b>vendere</b>: vogliono farti venire voglia di quel gelato."],
+["G3a","Giusto, è divertente! Ma c'è un segreto: spesso le ditte dei giochi <b>pagano</b> per questi video. Quindi servono anche a <b>vendere</b>. Ne parleremo nella tappa 3!"],
+["G3b","Bravissima, l'hai scoperto! Questi video sembrano solo un gioco, ma spesso servono anche a <b>vendere</b> i giocattoli. Ne parleremo nella tappa 3!"],
+["G4","Giusto! Le previsioni servono a <b>informare</b>: così sai se prendere l'ombrello."],
+["G5a","Sì! La nonna chiama per <b>stare vicina</b> a te, anche quando è lontana."],
+["G5b","Anche! Chiacchierare è divertente. Ma soprattutto la nonna chiama per <b>stare vicina</b> a te."],
+["G6","Giusto! Il cartello serve a <b>informare</b>: avvisa le macchine che lì ci sono i bambini."],
+["G7a","Esatto! Il personaggio simpatico è lì per farti venire voglia di <b>comprare</b> quella scatola."],
+["G7b","Anche! Sulla scatola ci sono gli ingredienti. Ma il personaggio simpatico serve a <b>vendere</b>."],
+["G99","Sei una vera cacciatrice di messaggi! Hai scoperto chi e perché per tutti e 7. Ecco una medaglia per te!"],
+
+["E01","Ultima domanda del detective: <b>come mi fa sentire?</b> Qui non c'è una risposta sbagliata: tocca la faccina che vuoi."],
+["E1","Grazie! Chi fa i cartoni sceglie facce buffe e musiche allegre, apposta per farti ridere."],
+["E2","Grazie! Hai visto? Nella pubblicità ci sono bambini che saltano di gioia e una musica fortissima. Lo fanno apposta, per farti venire <b>voglia</b> di quel gioco."],
+["E3","Grazie! Musica bassa e colori scuri fanno sentire un po' di <b>paura</b>, anche se è solo un cartone. Se un video ti fa paura, puoi sempre fermarlo e dirlo a un grande."],
+["E99","Ognuno sente a modo suo, e va benissimo! Ora conosci tutte e 4 le domande del detective. Premi <b>Avanti</b> per la missione."],
+
+["I01","Missione della settimana: la <b>caccia ai messaggi</b>, in casa e per strada, insieme a un grande. Quando ne trovi uno, toccalo qui!"],
+["I02","Missione compiuta, detective! Adesso la domanda della settimana: parlatene insieme."],
+
+["P01","Le foto mostrano solo un <b>pezzetto</b> del mondo. Guarda questa foto: secondo te che cos'è?"],
+["P0N","Ecco un'altra foto. Che cos'è?"],
+["P0Y","Che occhio, avevi indovinato!"],
+["P1","Era una <b>pozzanghera</b> con una barchetta di carta! Da vicino sembrava il mare."],
+["P2","Era un <b>mucchietto di sabbia</b> con una bandierina! Da vicino sembrava una montagna."],
+["P3","Era un <b>broccolo</b> nel piatto! Da vicino sembrava una foresta."],
+["P99","Hai visto? Quello che resta <b>fuori dalla foto</b> può cambiare tutta la storia. Premi <b>Avanti</b>."],
+
+["R01","Questo è il parco, tutto intero. Adesso la fotografa sei tu! <b>Sposta la cornice</b> e premi <b>Scatta</b>. Prima sfida: fai sembrare il parco <b>vuoto</b>, senza nessuno."],
+["R2","Che foto tranquilla! Adesso fai sembrare che nel parco ci sia una <b>festa</b>."],
+["R3","Che festa! Adesso fai sembrare il parco <b>sporco e in disordine</b>."],
+["R4","Che disordine! Ultima sfida: fai sembrare il parco <b>pieno di gente</b>."],
+["R1x","Mmm, nella foto si vede ancora qualcuno. Sposta la cornice dove non c'è nessuno!"],
+["R2x","Non vedo la festa. Cerca la torta e i palloncini!"],
+["R3x","Non vedo il disordine. Cerca il cestino rovesciato!"],
+["R4x","Ci vuole più gente! Cerca la fila del gelato."],
+["R99","Ecco le tue 4 foto. Sono tutte <b>vere</b>: stesso parco, stesso momento! Ma ognuna racconta una storia diversa, perché una foto mostra sempre <b>solo un pezzo</b>."],
+
+["K01","Ora facciamo i ritocchi! A sinistra c'è un panino vero. A destra c'è lo stesso panino: <b>tocca i bottoni</b> e trasformalo in un panino da pubblicità."],
+["Kc","Colori più accesi: sembra subito più buono!"],
+["Ka","Più alto e più gonfio!"],
+["Kb","Via le briciole e le macchie!"],
+["Ks","Brillantini e semini: sembra appena fatto!"],
+["Kf","Uno sfondo scuro ed elegante, come nelle pubblicità."],
+["K99","Guarda che differenza! Nelle pubblicità il cibo è sempre così perfetto, ma quello vero assomiglia a quello di sinistra. Anche le foto si possono <b>ritoccare</b>."],
+
+["J01","Missione della settimana: fotografate insieme lo stesso angolo di casa. Prima deve sembrare <b>ordinatissimo</b>, poi <b>disordinatissimo</b>, senza spostare niente: si sposta solo la cornice!"],
+["J02","Missione compiuta! Adesso la domanda della settimana. E alla prossima tappa scopriremo le <b>pubblicità travestite</b>!"]
+]</script>
+
+<script>
+{
+'use strict';
+const ROBOT='Pixel';                 /* il nome del robottino: si cambia solo qui */
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage'), sayEl=$('#say'), mascotEl=$('#mascot');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- stato (solo nel browser di chi usa la pagina) ---------- */
+const KEY='detective-digitali-v1';
+const S={name:'',cid:'ciao',step:0,voice:false,medals:{},hunt:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object')Object.assign(S,o)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const nm=()=>S.name?esc(S.name):'detective';
+
+/* ---------- frasi ---------- */
+const LINES=Object.fromEntries(JSON.parse($('#lines').textContent));
+const line=c=>(LINES[c]||'').split('{nome}').join(nm()).split('{robot}').join(ROBOT);
+
+/* ---------- animazioni annullabili ---------- */
+let RUN=0;
+function later(fn,ms){const id=RUN;setTimeout(()=>{if(id===RUN)fn()},reduce?Math.min(ms,200):ms)}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(ms,fn,done){const id=RUN;if(reduce)ms=Math.min(ms,200);const t0=performance.now();
+  const f=now=>{if(id!==RUN)return;const t=Math.min(1,(now-t0)/ms);fn(ease(t));if(t<1)requestAnimationFrame(f);else if(done)done()};
+  requestAnimationFrame(f)}
+
+/* ---------- disegni ricorrenti ---------- */
+const ROBOT_SVG=`<svg viewBox="0 0 100 122" role="img" aria-label="${ROBOT}, il robottino">
+  <line x1="50" y1="10" x2="50" y2="24" stroke="#4b3bb8" stroke-width="4" stroke-linecap="round"/><circle class="lamp" cx="50" cy="9" r="6" fill="#ffc531" stroke="#4b3bb8" stroke-width="2.5"/>
+  <rect x="5" y="40" width="10" height="18" rx="4" fill="#8a7cf0" stroke="#4b3bb8" stroke-width="2.5"/><rect x="85" y="40" width="10" height="18" rx="4" fill="#8a7cf0" stroke="#4b3bb8" stroke-width="2.5"/>
+  <rect x="13" y="23" width="74" height="54" rx="17" fill="url(#gBot)" stroke="#4b3bb8" stroke-width="3"/>
+  <rect x="22" y="32" width="56" height="36" rx="11" fill="#1f2a44"/>
+  <g class="eyes"><ellipse cx="38" cy="48" rx="6" ry="7.5" fill="#6ff2e1"/><ellipse cx="62" cy="48" rx="6" ry="7.5" fill="#6ff2e1"/></g>
+  <circle cx="29" cy="60" r="3.5" fill="#ff8fb3" opacity=".85"/><circle cx="71" cy="60" r="3.5" fill="#ff8fb3" opacity=".85"/>
+  <path d="M42 58 Q50 65 58 58" fill="none" stroke="#6ff2e1" stroke-width="3" stroke-linecap="round"/>
+  <rect x="43" y="77" width="14" height="6" fill="#8a7cf0"/>
+  <path d="M22 96 L10 88 M78 96 L90 88" stroke="#4b3bb8" stroke-width="5" stroke-linecap="round"/><circle cx="9" cy="87" r="5" fill="#8a7cf0" stroke="#4b3bb8" stroke-width="2.5"/><circle cx="91" cy="87" r="5" fill="#8a7cf0" stroke="#4b3bb8" stroke-width="2.5"/>
+  <rect x="22" y="82" width="56" height="36" rx="13" fill="url(#gBot)" stroke="#4b3bb8" stroke-width="3"/>
+  <path d="M50 108 c-9 -6 -10 -14 -4 -16 c2.5 -.8 4 1 4 2.5 c0 -1.5 1.5 -3.3 4 -2.5 c6 2 5 10 -4 16z" fill="#ff7aa8"/>
+</svg>`;
+const CHECK=`<svg class="chk" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2fa36b"/><path d="M6.5 12.5l3.5 3.5 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SPEAKER=`<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const STAR=(()=>{let p='';for(let i=0;i<10;i++){const r=i%2?6:14,a=-Math.PI/2+i*Math.PI/5;p+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}return p+'Z'})();
+const sparkle=(x,y,s=1,c='#ffe066')=>`<path d="${STAR}" transform="translate(${x} ${y}) scale(${s})" fill="${c}"/>`;
+const SKIN=['#f4c7a1','#c98f62','#8d5a3b','#f1d2b6','#e0ac80'];
+/* una persona disegnata, con i piedi in (x,y); alta 110 per s=1 */
+function person(x,y,c,s=1,skin=SKIN[0],hair='#5a3a22'){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-10" y="-36" width="8" height="36" rx="4" fill="#3b4a6b"/><rect x="2" y="-36" width="8" height="36" rx="4" fill="#3b4a6b"/><rect x="-17" y="-82" width="34" height="52" rx="13" fill="${c}"/><circle cy="-95" r="15" fill="${skin}"/><path d="M-15.5 -97 a15.5 15.5 0 0 1 31 0 q-15 -9 -31 0z" fill="${hair}"/><circle cx="-5" cy="-95" r="2" fill="#1f2a44"/><circle cx="5" cy="-95" r="2" fill="#1f2a44"/><path d="M-5 -88 q5 4 10 0" fill="none" stroke="#1f2a44" stroke-width="2" stroke-linecap="round"/></g>`}
+
+/* icone dei 4 perché */
+const WHY={
+  info:{t:'Per informare',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2f8fe0"/><circle cx="20" cy="11" r="3.2" fill="#fff"/><rect x="17" y="17" width="6" height="15" rx="3" fill="#fff"/></svg>`},
+  fun:{t:'Per divertire',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffc531"/><path d="M12 16 q3 -4 6 0 M22 16 q3 -4 6 0" fill="none" stroke="#7a4a00" stroke-width="2.6" stroke-linecap="round"/><path d="M10 22 h20 q-2 10 -10 10 q-8 0 -10 -10z" fill="#7a4a00"/></svg>`},
+  sell:{t:'Per vendere',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2fa36b"/><path d="M9 12 h4 l3 13 h12 l3 -9 h-17" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="30" r="2.4" fill="#fff"/><circle cx="27" cy="30" r="2.4" fill="#fff"/></svg>`},
+  near:{t:'Per stare vicini',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff7aa8"/><path d="M20 30 c-10 -6 -11 -14 -5 -16 c2.5 -.8 5 .6 5 3 c0 -2.4 2.5 -3.8 5 -3 c6 2 5 10 -5 16z" fill="#fff"/></svg>`},
+};
+
+/* ---------- piccoli quadri (200×140) ---------- */
+const scr=(kind,inner,bg)=>{
+  if(kind==='tv')return `<rect x="10" y="6" width="180" height="116" rx="14" fill="#3a3550"/><rect x="62" y="122" width="76" height="10" rx="4" fill="#3a3550"/><svg x="20" y="15" width="160" height="98" viewBox="0 0 160 98"><rect width="160" height="98" rx="6" fill="${bg}"/>${inner}</svg>`;
+  if(kind==='tab')return `<rect x="10" y="6" width="180" height="128" rx="16" fill="#2b2740"/><svg x="20" y="16" width="160" height="98" viewBox="0 0 160 98"><rect width="160" height="98" rx="4" fill="${bg}"/>${inner}</svg><rect x="20" y="118" width="160" height="6" rx="3" fill="#4a4366"/><rect x="20" y="118" width="58" height="6" rx="3" fill="#ff5a5f"/>`;
+  if(kind==='phone')return `<rect x="58" y="2" width="84" height="136" rx="14" fill="#2b2740"/><svg x="64" y="12" width="72" height="116" viewBox="0 0 72 116"><rect width="72" height="116" rx="4" fill="${bg}"/>${inner}</svg>`;
+  return `<rect width="200" height="140" fill="${bg}"/><svg width="200" height="140" viewBox="0 0 160 98">${inner}</svg>`};
+const PIC={
+  cat:()=>scr('tv',`<g transform="translate(80 52)"><path d="M-30 -14 L-24 -38 L-8 -24Z M30 -14 L24 -38 L8 -24Z" fill="#ff9d3b" stroke="#c46a10" stroke-width="2.5" stroke-linejoin="round"/><circle r="30" fill="#ff9d3b" stroke="#c46a10" stroke-width="2.5"/><circle cx="-11" cy="-5" r="6" fill="#fff"/><circle cx="11" cy="-5" r="6" fill="#fff"/><circle cx="-10" cy="-4" r="3.2" fill="#1f2a44"/><circle cx="12" cy="-4" r="3.2" fill="#1f2a44"/><path d="M-3 6 h6 l-3 4z" fill="#ff5a7a"/><path d="M-9 13 q9 9 18 0" fill="none" stroke="#7a3a00" stroke-width="2.5" stroke-linecap="round"/><path d="M-14 8 h-18 M-14 12 l-16 5 M14 8 h18 M14 12 l16 5" stroke="#7a3a00" stroke-width="1.8" stroke-linecap="round"/></g>`,'#fff0b8'),
+  gelato:(kind='tab')=>scr(kind,`<rect x="6" y="6" width="52" height="16" rx="5" fill="#ffc531"/><text x="32" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="600" fill="#3b2a00">Pubblicità</text><g transform="translate(96 4)"><path d="M-14 44 L0 90 L14 44Z" fill="#e4a95c" stroke="#b5772f" stroke-width="2"/><path d="M-10 52 l18 10 M-12 62 l20 0 M-6 74 l10 -12" stroke="#b5772f" stroke-width="1.5"/><circle cx="-8" cy="38" r="15" fill="#ff8fb3"/><circle cx="9" cy="38" r="15" fill="#fff4d6"/><circle cx="0" cy="22" r="15" fill="#8b5a3c"/><circle cx="0" cy="8" r="5" fill="#e5484d"/></g>${sparkle(42,50,.7)}${sparkle(140,30,.6)}${sparkle(138,76,.5,'#fff')}`,'#ffd6e5'),
+  unbox:()=>scr('tab',`<g transform="translate(36 70)">${person(0,40,'#2fa36b',.55,SKIN[1],'#2b1a10')}</g><path d="M62 92 L62 62 L132 62 L132 92Z" fill="#c98f4a" stroke="#8a5a20" stroke-width="2"/><path d="M62 62 L50 46 L94 46 L97 62Z M132 62 L144 46 L100 46 L97 62Z" fill="#e0aa66" stroke="#8a5a20" stroke-width="2" stroke-linejoin="round"/><circle cx="82" cy="34" r="11" fill="#e5484d"/><path d="M82 23 v22 M71 34 h22" stroke="#fff" stroke-width="2"/>${sparkle(110,26,.8,'#ffc531')}<g transform="translate(122 38)"><circle r="10" fill="#b07a4a"/><circle cx="-8" cy="-8" r="4.5" fill="#b07a4a"/><circle cx="8" cy="-8" r="4.5" fill="#b07a4a"/><circle cx="-3" cy="-1" r="1.6" fill="#1f2a44"/><circle cx="3" cy="-1" r="1.6" fill="#1f2a44"/></g>${sparkle(98,14,.5,'#fff')}`,'#d9f0ff'),
+  meteo:()=>scr('tv',`<g transform="translate(56 40)">${(()=>{let s='';for(let i=0;i<8;i++){const a=i/8*Math.PI*2;s+=`<line x1="${(20*Math.cos(a)).toFixed(1)}" y1="${(20*Math.sin(a)).toFixed(1)}" x2="${(28*Math.cos(a)).toFixed(1)}" y2="${(28*Math.sin(a)).toFixed(1)}" stroke="#ffb300" stroke-width="4" stroke-linecap="round"/>`}return s})()}<circle r="15" fill="#ffc531"/></g><g transform="translate(104 56)"><circle cx="-14" cy="4" r="12" fill="#fff"/><circle cx="2" cy="-4" r="16" fill="#fff"/><circle cx="18" cy="5" r="11" fill="#fff"/><rect x="-26" y="4" width="54" height="12" rx="6" fill="#fff"/><path d="M-10 22 l-3 8 M4 22 l-3 8 M18 22 l-3 8" stroke="#2f8fe0" stroke-width="3" stroke-linecap="round"/></g>`,'#bfe3ff'),
+  nonna:()=>scr('phone',`<g transform="translate(36 56)"><circle cy="-22" r="10" fill="#d8d8e4"/><circle r="22" fill="${SKIN[3]}"/><path d="M-22 -2 a22 22 0 0 1 44 0 q-6 -16 -22 -16 q-16 0 -22 16z" fill="#d8d8e4"/><circle cx="-8" cy="-1" r="6.5" fill="none" stroke="#6c5ce7" stroke-width="2"/><circle cx="8" cy="-1" r="6.5" fill="none" stroke="#6c5ce7" stroke-width="2"/><path d="M-1.5 -1 h3" stroke="#6c5ce7" stroke-width="2"/><circle cx="-8" cy="-1" r="2" fill="#1f2a44"/><circle cx="8" cy="-1" r="2" fill="#1f2a44"/><path d="M-8 10 q8 7 16 0" fill="none" stroke="#a0442a" stroke-width="2.4" stroke-linecap="round"/><path d="M-26 50 q26 -26 52 0z" fill="#8e63d2"/></g><rect x="46" y="84" width="20" height="26" rx="4" fill="#fff" stroke="#c9c2ea" stroke-width="1.5"/><circle cx="56" cy="94" r="5" fill="${SKIN[0]}"/><path d="M48 110 q8 -12 16 0z" fill="#ff7aa8"/>`,'#ffeede'),
+  scuola:()=>`<rect x="96" y="70" width="8" height="66" fill="#8f98ad"/><path d="M100 8 L158 102 L42 102Z" fill="#fff" stroke="#e5484d" stroke-width="10" stroke-linejoin="round"/><g fill="#1f2a44"><circle cx="88" cy="50" r="6"/><path d="M82 60 h12 l3 22 h-5 l-2 -12 l-2 12 h-5z"/><circle cx="112" cy="56" r="5"/><path d="M107 64 h10 l2 18 h-4 l-2 -10 l-2 10 h-4z"/><path d="M94 66 l13 2" stroke="#1f2a44" stroke-width="3"/></g>`,
+  cereali:()=>`<rect x="58" y="8" width="84" height="126" rx="6" fill="#ff8a3d" stroke="#c45a10" stroke-width="3"/><text x="100" y="32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="700" fill="#fff">CROCK!</text><g transform="translate(100 70)">${(()=>{let s='';for(let i=0;i<10;i++){const a=i/10*Math.PI*2;s+=`<path d="M${(22*Math.cos(a)).toFixed(1)} ${(22*Math.sin(a)).toFixed(1)} L${(30*Math.cos(a+.15)).toFixed(1)} ${(30*Math.sin(a+.15)).toFixed(1)} L${(22*Math.cos(a+.3)).toFixed(1)} ${(22*Math.sin(a+.3)).toFixed(1)}" fill="#ffe066"/>`}return s})()}<circle r="22" fill="#ffd23f"/><rect x="-16" y="-8" width="13" height="8" rx="3" fill="#1f2a44"/><rect x="3" y="-8" width="13" height="8" rx="3" fill="#1f2a44"/><path d="M-3 -5 h6" stroke="#1f2a44" stroke-width="2"/><path d="M-10 8 q10 9 20 0" fill="none" stroke="#7a4a00" stroke-width="3" stroke-linecap="round"/><path d="M24 4 l10 -10" stroke="#7a4a00" stroke-width="3" stroke-linecap="round"/></g><path d="M70 106 h60 q-4 20 -30 20 q-26 0 -30 -20z" fill="#fff"/><g fill="#e0a050"><circle cx="86" cy="104" r="5"/><circle cx="98" cy="101" r="5"/><circle cx="110" cy="104" r="5"/><circle cx="104" cy="98" r="4"/></g>`,
+  razzo:()=>scr('tab',`<g transform="translate(40 60)">${person(0,34,'#ff7aa8',.5,SKIN[2],'#1f1a14')}<path d="M-12 -26 l-8 -12 M12 -26 l8 -12" stroke="${SKIN[2]}" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(110 50) rotate(35)"><path d="M0 -36 q14 14 10 40 h-20 q-4 -26 10 -40z" fill="#fff" stroke="#6c5ce7" stroke-width="2.5"/><circle cy="-10" r="6" fill="#6ff2e1" stroke="#6c5ce7" stroke-width="2"/><path d="M-10 0 l-10 14 h10z M10 0 l10 14 h-10z" fill="#e5484d"/><path d="M-6 6 q6 20 12 0z" fill="#ffb300"/></g>${sparkle(78,20,.7)}${sparkle(146,86,.6)}${sparkle(20,22,.5)}<g fill="#4b3bb8"><circle cx="138" cy="22" r="4"/><rect x="141" y="8" width="2.4" height="14"/><circle cx="70" cy="86" r="3.5"/><rect x="72.5" y="74" width="2.2" height="12"/></g>`,'#fff2a8'),
+  lupo:()=>scr('tv',`<circle cx="124" cy="22" r="12" fill="#fff6c8"/><g fill="#10183a"><path d="M10 98 L26 44 L42 98Z M34 98 L52 30 L70 98Z M120 98 L136 50 L152 98Z"/></g><g transform="translate(92 74)"><path d="M-22 24 L-20 -4 L-12 -22 L-6 -6 L6 -6 L12 -22 L20 -4 L22 24Z" fill="#3a3f5c"/><ellipse cx="-8" cy="4" rx="4" ry="3" fill="#ffd23f"/><ellipse cx="8" cy="4" rx="4" ry="3" fill="#ffd23f"/><path d="M-4 14 h8 l-4 5z" fill="#10183a"/></g>`,'#26305e'),
+  tablet:()=>scr('tab',`<circle cx="80" cy="49" r="22" fill="#fff" opacity=".9"/><path d="M73 37 L93 49 L73 61Z" fill="#6c5ce7"/>`,'#9fc9f2'),
+};
+
+/* ---------- medaglie ---------- */
+const MEDALS=[
+  {id:'messaggi',name:'Cacciatrice di messaggi',color:'#ef5350'},
+  {id:'foto',name:'Occhio di lince',color:'#2f8fe0'},
+];
+function medalSVG(m,on,size=28){return `<svg viewBox="-20 -24 40 48" width="${size}" height="${Math.round(size*1.2)}" role="img" aria-label="${esc(m.name)}${on?'':' (da vincere)'}"><path d="M-10 -24 L-3 -5 L3 -5 L10 -24Z" fill="${on?'#6c5ce7':'#e3def5'}"/><circle r="15" cy="7" fill="${on?m.color:'#ece8f6'}" stroke="${on?'rgba(0,0,0,.2)':'#cfc7ea'}" stroke-width="2"/><path d="${STAR}" transform="translate(0 7) scale(.6)" fill="${on?'#fff':'#f7f5ff'}"/></svg>`}
+function renderMedals(){$('#medals').innerHTML=MEDALS.map(m=>`<span title="${esc(m.name)}">${medalSVG(m,!!S.medals[m.id])}</span>`).join('')}
+let toastT=0;
+function medal(id){if(S.medals[id])return;S.medals[id]=true;save();renderMedals();renderNav();
+  const m=MEDALS.find(x=>x.id===id);const t=$('#toast');t.innerHTML=`${medalSVG(m,true,34)}<span>Nuova medaglia: <b>${esc(m.name)}</b>!</span>`;t.hidden=false;
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
+function confetti(){if(reduce)return;const cols=['#ffc531','#ef5350','#6c5ce7','#2fa36b','#ff7aa8','#2f8fe0'];
+  for(let i=0;i<40;i++){const d=document.createElement('i');d.className='conf';d.style.left=rnd(2,98)+'%';d.style.background=cols[i%cols.length];
+    d.style.animationDelay=rnd(0,.45)+'s';d.style.setProperty('--dx',rnd(-80,80)+'px');stage.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+
+/* ---------- voce ---------- */
+const canSpeak='speechSynthesis' in window && typeof SpeechSynthesisUtterance!=='undefined';
+function toSpeech(html){const d=document.createElement('div');d.innerHTML=html;return (d.textContent||'').replace(/…/g,'...')}
+const FUNNY=/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|nonn/i;
+function voiceScore(v){const n=v.name||'';let s=0;
+  if(/premium/i.test(n))s+=30;else if(/enhanced|avanzat|migliorat|neural|natural|online/i.test(n))s+=20;else if(/google/i.test(n))s+=12;
+  if(/federica|alice|emma|paola|elsa|isabella|luca/i.test(n))s+=3;if(FUNNY.test(n))s-=40;return s}
+function itVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith('it'))
+  .sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){return []}}
+function pickVoice(){const vs=itVoices();return vs.find(v=>v.name===S.voiceName)||vs[0]||null}
+function speak(html){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(toSpeech(html));u.lang='it-IT';
+  const v=pickVoice();if(v)u.voice=v;const good=v&&voiceScore(v)>=12;u.rate=good?1:.95;u.pitch=good?1.15:1.2;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+let lastSay='';
+function say(html){lastSay=html;sayEl.innerHTML=html;mascotEl.classList.remove('talk');void mascotEl.offsetWidth;mascotEl.classList.add('talk');if(S.voice)speak(html)}
+const sayc=(...codes)=>say(codes.map(line).join(' '));
+
+/* =========================================================
+   Ciao
+   ========================================================= */
+const TAPPE=['I messaggi intorno a noi','Cosa c\'è fuori dalla foto','Pubblicità travestite','Vero, sbagliato o inventato?','Com\'è fatta un\'IA','Anche l\'IA sbaglia','L\'ha fatto l\'IA?','I miei dati sono un tesoro','Io e lo schermo','Divento autrice'];
+const OPEN=2;
+function chHello(st){
+  sayc('C01');
+  st.innerHTML=`<div class="hello"><div class="bigmascot">${ROBOT_SVG}</div><div class="card">
+    <h2>Ciao, detective!</h2>
+    <label for="nameIn">Come ti chiami?</label>
+    <div class="row"><input id="nameIn" maxlength="20" autocomplete="off" placeholder="Il tuo nome" value="${esc(S.name)}"><button class="btn primary" id="nameOk">Eccomi!</button></div>
+    <p>Un viaggio in 10 tappe per capire i messaggi che vediamo ogni giorno, e anche l'intelligenza artificiale. Si fa insieme a un grande, due tappe alla volta.</p>
+    <ol class="trail" aria-label="Le 10 tappe">${TAPPE.map((t,i)=>`<li class="${i<OPEN?'open':''}"><span class="n">${i+1}</span>${i<OPEN?esc(t):'presto'}</li>`).join('')}</ol></div></div>`;
+  const ok=()=>{const v=$('#nameIn').value.trim();S.name=v;save();$('#nameIn').blur();sayc(v?'C02':'C03')};
+  $('#nameOk').onclick=ok;$('#nameIn').onkeydown=e=>{if(e.key==='Enter')ok()};
+}
+
+/* =========================================================
+   TAPPA 1 · I messaggi intorno a noi
+   ========================================================= */
+/* 1a · caccia ai messaggi nella strada */
+function t1Hunt(st){
+  sayc('A01');
+  const nest=(x,y,w,h,inner)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 140">${inner}</svg>`;
+  const ITEMS=[
+    {k:'A02',r:[58,150,108,110],g:`<rect x="106" y="210" width="10" height="200" fill="#8f98ad"/><rect x="66" y="156" width="90" height="90" rx="8" fill="#2f6fd0" stroke="#fff" stroke-width="5"/><path d="M111 170 L146 230 L76 230Z" fill="#fff"/><g fill="#1f2a44"><circle cx="111" cy="190" r="5"/><path d="M106 197 h9 l4 14 l6 6 l-3 3 l-7 -6 l-2 6 l5 9 h-6 l-4 -8 l-5 8 h-6 l7 -12z"/></g>`},
+    {k:'A03',r:[188,40,262,200],g:`<rect x="230" y="210" width="12" height="90" fill="#7a6a5a"/><rect x="398" y="210" width="12" height="90" fill="#7a6a5a"/><rect x="196" y="48" width="246" height="166" rx="10" fill="#fff" stroke="#3a3550" stroke-width="6"/>${nest(204,55,230,152,PIC.gelato('none'))}`},
+    {k:'A04',r:[470,170,228,190],g:`<rect x="478" y="176" width="212" height="176" rx="6" fill="#bfe1f5" stroke="#5a6a80" stroke-width="6"/>${nest(500,200,168,118,PIC.cat())}<path d="M486 186 l30 -0 M486 196 l18 0" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`},
+    {k:'A05',r:[716,250,92,170],g:`<rect x="756" y="330" width="12" height="80" fill="#5a6a80"/><rect x="726" y="272" width="72" height="66" rx="12" fill="#e5484d" stroke="#a52a2e" stroke-width="3"/><rect x="740" y="282" width="44" height="7" rx="3" fill="#7a1a1e"/><g transform="rotate(-12 762 268)"><rect x="738" y="250" width="48" height="34" rx="3" fill="#fff" stroke="#c9c2ea" stroke-width="2"/><rect x="772" y="254" width="10" height="12" fill="#6c5ce7"/><path d="M750 274 c-5 -3 -5 -8 -2 -9 c1.4 -.4 2.2.5 2.2 1.4 c0 -.9.8 -1.8 2.2 -1.4 c3 1 3 6 -2.4 9z" fill="#ff7aa8"/></g>`},
+    {k:'A06',r:[818,120,174,290],g:`<rect x="830" y="170" width="152" height="230" fill="#2fa36b"/><path d="M816 176 L848 128 L964 128 L996 176Z" fill="#1d7a4a"/><rect x="842" y="190" width="128" height="120" rx="4" fill="#fffbe8"/><g transform="translate(850 198)"><rect width="52" height="66" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><rect x="6" y="6" width="40" height="7" fill="#1f2a44"/><circle cx="18" cy="32" r="9" fill="#ffc531"/><path d="M28 34 h16 M28 40 h12 M6 52 h40 M6 58 h32" stroke="#8f98ad" stroke-width="3"/></g><g transform="translate(910 198)"><rect width="52" height="66" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><rect x="6" y="6" width="40" height="7" fill="#e5484d"/><path d="M6 22 h40 M6 30 h40 M6 38 h30 M6 50 h40 M6 58 h22" stroke="#8f98ad" stroke-width="3"/></g><rect x="842" y="320" width="128" height="80" fill="#1d7a4a"/>`},
+    {k:'A07',r:[246,388,194,106],g:`<rect x="256" y="438" width="176" height="12" rx="4" fill="#a0683a"/><rect x="266" y="450" width="10" height="34" fill="#7a4a20"/><rect x="412" y="450" width="10" height="34" fill="#7a4a20"/><rect x="256" y="410" width="176" height="10" rx="4" fill="#a0683a"/>${nest(318,396,80,56,PIC.tablet())}`},
+  ];
+  let scene=`<rect width="1000" height="520" fill="#cfeaff"/><g fill="#e4dcf7"><rect x="0" y="60" width="180" height="300"/><rect x="460" y="40" width="250" height="330"/><rect x="700" y="90" width="120" height="270"/></g>
+    <g fill="#fff" opacity=".7"><rect x="20" y="80" width="30" height="36" rx="3"/><rect x="70" y="80" width="30" height="36" rx="3"/><rect x="120" y="80" width="30" height="36" rx="3"/><rect x="490" y="64" width="34" height="40" rx="3"/><rect x="546" y="64" width="34" height="40" rx="3"/><rect x="602" y="64" width="34" height="40" rx="3"/><rect x="658" y="64" width="34" height="40" rx="3"/><rect x="730" y="110" width="30" height="36" rx="3"/></g>
+    <rect y="360" width="1000" height="60" fill="#d8d2e6"/><rect y="420" width="1000" height="100" fill="#8f8aa3"/><g fill="#fff">${[0,1,2,3,4,5,6].map(i=>`<rect x="${30+i*140}" y="466" width="70" height="8" rx="4"/>`).join('')}</g>`;
+  scene+=ITEMS.map((it,i)=>{const [x,y,w,h]=it.r;return `<g class="hot" data-i="${i}" role="button" tabindex="0" aria-label="Messaggio ${i+1}">${it.g}<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><g class="tick" transform="translate(${x+w-14} ${y+14})"><circle r="17" fill="#2fa36b" stroke="#fff" stroke-width="3"/><path d="M-8 0 l5 6 l10 -11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>`}).join('');
+  st.innerHTML=`<div class="chips"><span class="chip now" id="cnt"><span class="n">0</span> messaggi trovati su 6</span></div><div class="scene-wrap"><svg viewBox="0 0 1000 520" role="img" aria-label="Una strada piena di messaggi">${scene}</svg></div>`;
+  const found=new Set();
+  $$('.hot',st).forEach(g=>{const hit=()=>{const i=+g.dataset.i;g.classList.add('found');found.add(i);
+      const c=$('#cnt');c.innerHTML=`<span class="n">${found.size}</span> messaggi trovati su 6`;
+      if(found.size===6){c.className='chip ok';sayc(ITEMS[i].k,'A08');confetti()}else sayc(ITEMS[i].k)};
+    g.addEventListener('click',hit);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})});
+}
+
+/* 1b · le 4 domande del detective */
+const QCARDS=[
+  {k:'D02',t:'Chi l\'ha fatto?',p:'Dietro ogni messaggio c\'è sempre qualcuno.',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ebe7ff"/><circle cx="42" cy="32" r="13" fill="#6c5ce7"/><path d="M18 70 q24 -36 48 0z" fill="#6c5ce7"/></svg>`},
+  {k:'D03',t:'Per chi è?',p:'Bambini, grandi, tutti?',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#fff1c7"/><circle cx="42" cy="42" r="26" fill="none" stroke="#e5484d" stroke-width="7"/><circle cx="42" cy="42" r="12" fill="none" stroke="#e5484d" stroke-width="7"/><circle cx="42" cy="42" r="4" fill="#e5484d"/></svg>`},
+  {k:'D04',t:'Perché l\'ha fatto?',p:'Informare, divertire, vendere, stare vicini.',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#dff5e8"/><path d="M30 32 a12 12 0 1 1 18 10 c-4 3 -6 5 -6 10" fill="none" stroke="#2fa36b" stroke-width="7" stroke-linecap="round"/><circle cx="42" cy="64" r="4.5" fill="#2fa36b"/></svg>`},
+  {k:'D05',t:'Come mi fa sentire?',p:'Colori e musica sono scelti apposta.',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#ffe3ee"/><path d="M42 66 c-22 -13 -24 -30 -12 -34 c6 -2 12 2 12 7 c0 -5 6 -9 12 -7 c12 4 10 21 -12 34z" fill="#ff7aa8"/></svg>`},
+];
+function t1Questions(st){
+  sayc('D01');
+  st.innerHTML=`<div class="qcards">${QCARDS.map((c,i)=>`<button class="qcard" data-i="${i}" aria-label="Carta ${i+1}"><span class="hide">?</span></button>`).join('')}</div>`;
+  const open=new Set();
+  $$('.qcard',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=QCARDS[i];
+    b.classList.add('open');b.innerHTML=`${c.i}<h3>${esc(c.t)}</h3><p>${esc(c.p)}</p>`;b.setAttribute('aria-label',c.t);open.add(i);
+    sayc(c.k,...(open.size===4?['D06']:[]))});
+}
+
+/* 1c · chi l'ha fatto e perché */
+const GAME=[
+  {pic:'cat',cap:'Un cartone animato in TV',who:['Dei disegnatori di cartoni','Il gatto, da solo','Il vigile'],why:{fun:'G1'}},
+  {pic:'gelato',cap:'La pubblicità prima del cartone',who:['La fabbrica del gelato','La maestra','Un gelato parlante'],why:{sell:'G2'}},
+  {pic:'unbox',cap:'Un video di un bambino che apre tanti giochi nuovi',who:['Un bambino youtuber e chi lo aiuta','Babbo Natale','Il dottore'],why:{fun:'G3a',sell:'G3b'}},
+  {pic:'meteo',cap:'Le previsioni del tempo',who:['Chi studia il tempo','Le nuvole','Una ditta di ombrelli'],why:{info:'G4'}},
+  {pic:'nonna',cap:'Una videochiamata della nonna',who:['La nonna','Il telefono, da solo','Un robot'],why:{near:'G5a',fun:'G5b'}},
+  {pic:'scuola',cap:'Il cartello vicino alla scuola',who:['Il Comune, che cura le strade','Una ditta di caramelle','Il vento'],why:{info:'G6'}},
+  {pic:'cereali',cap:'La scatola dei cereali',who:['La ditta dei cereali','Il personaggio disegnato','Il nonno'],why:{sell:'G7a',info:'G7b'}},
+];
+function t1Game(st){
+  let gi=0;
+  const dots=()=>`<div class="dots" aria-hidden="true">${GAME.map((_,i)=>`<i class="${i<gi?'ok':i===gi?'on':''}"></i>`).join('')}</div>`;
+  const show=()=>{const G=GAME[gi],who=shuffle(G.who.map((t,i)=>({t,ok:i===0})));
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(G.cap)}">${PIC[G.pic]()}</svg><div class="cap">${esc(G.cap)}</div>${dots()}</div>
+      <div class="ask" id="ask"><h3>Chi l'ha fatto?</h3><div class="opts">${who.map((w,i)=>`<button class="opt" data-ok="${w.ok?1:0}">${esc(w.t)}</button>`).join('')}</div></div></div>`;
+    sayc(gi?'G0A':'G00');
+    let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;
+      if(b.dataset.ok==='1'){lock=true;b.classList.add('right');later(why,700);sayc('G0Q')}else{b.classList.add('wrong');sayc('G0N')}})};
+  const why=()=>{const G=GAME[gi];
+    $('#ask',st).innerHTML=`<h3>Perché l'ha fatto?</h3><div class="opts whys">${Object.entries(WHY).map(([k,w])=>`<button class="opt" data-k="${k}">${w.i}${esc(w.t)}</button>`).join('')}</div>`;
+    let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;const k=b.dataset.k;
+      if(G.why[k]){lock=true;b.classList.add('right');
+        Object.keys(G.why).forEach(o=>{if(o!==k)$(`#ask .opt[data-k="${o}"]`,st).classList.add('pick')});
+        sayc(G.why[k]);
+        const nextBtn=document.createElement('button');nextBtn.className='btn violet';nextBtn.textContent=gi<GAME.length-1?'Prossimo messaggio':'Finito!';
+        $('#ask',st).appendChild(nextBtn);nextBtn.onclick=()=>{gi++;if(gi<GAME.length)show();else end()}}
+      else{b.classList.add('wrong');sayc('G0W')}})};
+  const end=()=>{st.innerHTML=`<div class="hello"><div class="bigmascot">${ROBOT_SVG}</div><div class="card"><h2>Caso risolto!</h2>${medalSVG(MEDALS[0],true,90)}<p>Hai scoperto chi ha fatto i 7 messaggi, e perché.</p><button class="btn" id="again">Rigioca</button></div></div>`;
+    $('#again').onclick=()=>{gi=0;show()};sayc('G99');medal('messaggi');confetti()};
+  show();
+}
+
+/* 1d · come mi fa sentire? */
+const FACES=[
+  {t:'Allegra',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd23f"/><circle cx="14" cy="16" r="2.5" fill="#7a4a00"/><circle cx="26" cy="16" r="2.5" fill="#7a4a00"/><path d="M12 24 q8 8 16 0" fill="none" stroke="#7a4a00" stroke-width="2.8" stroke-linecap="round"/></svg>`},
+  {t:'Mi viene voglia',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffb4cf"/><path d="M10 15 l3 -3 l3 3 l3 -3 M21 15 l3 -3 l3 3 l3 -3" fill="none" stroke="#7a1a3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="20" cy="27" rx="5" ry="4" fill="#7a1a3e"/><path d="M24 29 q2 5 0 7" fill="none" stroke="#2f8fe0" stroke-width="2.4" stroke-linecap="round"/></svg>`},
+  {t:'Un po\' di paura',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#b9d8f5"/><circle cx="14" cy="16" r="3.4" fill="#fff" stroke="#1f2a44" stroke-width="1.6"/><circle cx="26" cy="16" r="3.4" fill="#fff" stroke="#1f2a44" stroke-width="1.6"/><circle cx="14" cy="16" r="1.4" fill="#1f2a44"/><circle cx="26" cy="16" r="1.4" fill="#1f2a44"/><path d="M13 28 q2 -3 4 0 q2 3 4 0 q2 -3 4 0" fill="none" stroke="#1f2a44" stroke-width="2.2" stroke-linecap="round"/></svg>`},
+  {t:'Mi annoio',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#d8d6e4"/><path d="M10 16 h7 M23 16 h7" stroke="#1f2a44" stroke-width="2.6" stroke-linecap="round"/><path d="M14 27 h12" stroke="#1f2a44" stroke-width="2.6" stroke-linecap="round"/></svg>`},
+];
+const FEEL=[{pic:'cat',cap:'Un cartone buffo',k:'E1'},{pic:'razzo',cap:'La pubblicità di un razzo giocattolo',k:'E2'},{pic:'lupo',cap:'Il lupo nel bosco, in un cartone',k:'E3'}];
+function t1Feel(st){
+  let fi=0;
+  const show=()=>{const F=FEEL[fi];
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(F.cap)}">${PIC[F.pic]()}</svg><div class="cap">${esc(F.cap)}</div><div class="dots" aria-hidden="true">${FEEL.map((_,i)=>`<i class="${i<fi?'ok':i===fi?'on':''}"></i>`).join('')}</div></div>
+      <div class="ask" id="ask"><h3>Come ti fa sentire?</h3><div class="opts faces">${FACES.map((f,i)=>`<button class="opt" data-i="${i}">${f.i}${esc(f.t)}</button>`).join('')}</div></div></div>`;
+    let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;b.classList.add('pick');b.setAttribute('aria-pressed','true');
+      sayc(F.k);const n=document.createElement('button');n.className='btn violet';n.textContent=fi<FEEL.length-1?'Prossimo':'Finito!';$('#ask',st).appendChild(n);
+      n.onclick=()=>{fi++;if(fi<FEEL.length)show();else{st.innerHTML=`<div class="hello"><div class="bigmascot">${ROBOT_SVG}</div><div class="card"><h2>Ognuno sente a modo suo</h2><p>E va benissimo così. Chi fa i messaggi lo sa, e sceglie colori e musica apposta.</p></div></div>`;sayc('E99')}}})};
+  sayc('E01');show();
+}
+
+/* missione insieme (tappa 1 e tappa 2) */
+function together(st,o){
+  const done=S.hunt[o.id]||{};
+  sayc(o.k1);
+  st.innerHTML=`<div class="together">
+    <div class="box"><h3>${esc(o.title)}</h3><p>${o.text}</p>
+      <ul class="todo">${o.todo.map((t,i)=>`<li><button data-i="${i}" aria-pressed="${done[i]?'true':'false'}"><span class="sq">${done[i]?CHECK:''}</span>${esc(t)}</button></li>`).join('')}</ul></div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="box week"><h3>La domanda della settimana</h3><p class="q">${esc(o.week)}</p></div>
+      <div class="box adult"><h3>Per il grande</h3><p>${esc(o.adult)}</p></div>
+      ${o.next?`<p class="next">${esc(o.next)}</p>`:''}
+    </div></div>`;
+  $$('.todo button',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const d=S.hunt[o.id]=S.hunt[o.id]||{};d[i]=!d[i];save();
+    b.setAttribute('aria-pressed',d[i]?'true':'false');$('.sq',b).innerHTML=d[i]?CHECK:'';
+    if(o.todo.every((_,j)=>d[j])){sayc(o.k2);confetti()}});
+}
+const t1Together=st=>together(st,{id:'t1',k1:'I01',k2:'I02',title:'Missione: caccia ai messaggi',
+  text:'In casa e per strada, insieme a un grande. Per ogni messaggio che trovi, fai le 4 domande del detective: chi l\'ha fatto? Per chi è? Perché? Come mi fa sentire?',
+  todo:['Un cartello','Una scatola con un personaggio disegnato','Una pubblicità per strada','Una scritta su una maglietta o su uno zaino','Un messaggio di qualcuno che ti vuole bene','Un messaggio fatto per informare'],
+  week:'Qual è il messaggio che hai visto più spesso questa settimana? Chi l\'ha fatto, e perché?',
+  adult:'Fate le domande del detective anche voi grandi, e dite come vi fa sentire un messaggio. Non serve arrivare alla risposta giusta: conta parlarne. Se compare una pubblicità, chiedete semplicemente: «Chi ci guadagna?»'});
+
+/* =========================================================
+   TAPPA 2 · Cosa c'è fuori dalla foto
+   ========================================================= */
+/* 2a · indovina cosa c'è nella foto, poi allarga */
+const GUESS=[
+  {k:'P1',crop:[150,140,100,75],opts:['Il mare in tempesta','Una pozzanghera','Una piscina'],ok:1,
+   art:`<rect width="400" height="300" fill="#b9b4c8"/><g fill="#a8a2ba">${[0,1,2,3,4,5].map(i=>`<rect x="${i*70}" y="0" width="66" height="300"/>`).join('')}</g><ellipse cx="200" cy="180" rx="140" ry="62" fill="#3d8fe0"/><ellipse cx="200" cy="180" rx="140" ry="62" fill="none" stroke="#2a6fb8" stroke-width="5"/>
+    <g fill="none" stroke="#bfe3ff" stroke-width="3" stroke-linecap="round"><path d="M160 196 q10 -8 20 0 q10 8 20 0 q10 -8 20 0 q10 8 20 0"/><path d="M150 210 q10 -8 20 0 q10 8 20 0 q10 -8 20 0 q10 8 20 0 q10 -8 20 0"/><path d="M168 166 q8 -6 16 0 M218 160 q8 -6 16 0"/></g>
+    <g transform="translate(200 182)"><path d="M-26 0 h52 l-10 14 h-32z" fill="#fff" stroke="#8f98ad" stroke-width="2"/><path d="M0 -2 V-36 L22 -8z" fill="#fff" stroke="#8f98ad" stroke-width="2"/></g>
+    <g transform="translate(318 110)"><path d="M2 8 h32 v58 q0 6 8 8 l12 3 q10 3 10 13 v6 h-62z" fill="#e5484d" stroke="#a52a2e" stroke-width="3" stroke-linejoin="round"/><rect x="-2" y="0" width="40" height="12" rx="5" fill="#c0393e"/><rect x="0" y="92" width="64" height="6" rx="3" fill="#7a1a1e"/></g><path d="M40 70 q14 -14 30 -4 q-12 12 -30 4z" fill="#e0a050"/><path d="M80 250 q12 -12 26 -4 q-10 10 -26 4z" fill="#c97a2a"/>`},
+  {k:'P2',crop:[155,60,100,75],opts:['Una montagna','Un mucchietto di sabbia','Un vulcano'],ok:1,
+   art:`<rect width="400" height="300" fill="#bfe3ff"/><circle cx="340" cy="50" r="24" fill="#ffd23f"/><rect y="200" width="400" height="100" fill="#f1d9a0"/><rect y="196" width="400" height="14" fill="#a0683a"/><path d="M100 232 C150 200 175 100 205 92 C235 100 262 200 312 232Z" fill="#e9c47c"/><path d="M208 104 q16 50 50 100" fill="none" stroke="#d9ae5e" stroke-width="4" stroke-linecap="round"/>
+    <rect x="203" y="66" width="3" height="32" fill="#5a3a22"/><path d="M206 66 l20 7 l-20 7z" fill="#e5484d"/><g transform="translate(330 214)"><path d="M-20 -30 h40 l-6 40 h-28z" fill="#2f8fe0"/><path d="M-20 -30 q20 -22 40 0" fill="none" stroke="#1b64ad" stroke-width="3"/></g><g transform="translate(60 226) rotate(-30)"><rect x="-3" y="-44" width="6" height="40" fill="#ffc531"/><path d="M-12 -4 h24 l-4 18 h-16z" fill="#ffc531"/></g>`},
+  {k:'P3',crop:[148,64,104,78],opts:['Una foresta','Un broccolo','Un cespuglio'],ok:1,
+   art:`<rect width="400" height="300" fill="#f6ead2"/><g opacity=".5" fill="#e9d6b0">${[0,1,2,3,4,5,6].map(i=>`<rect x="${i*60}" y="0" width="30" height="300"/>`).join('')}</g><ellipse cx="200" cy="200" rx="170" ry="70" fill="#fff" stroke="#ddd8ea" stroke-width="4"/><ellipse cx="200" cy="200" rx="130" ry="48" fill="none" stroke="#ece8f6" stroke-width="3"/>
+    <g><path d="M184 196 l6 -64 h16 l6 64z" fill="#b7d98a"/><path d="M220 192 l2 -50 h12 l8 50z" fill="#a9cf7a"/><path d="M156 196 l14 -52 h12 l-6 52z" fill="#a9cf7a"/>
+    ${[[170,128,22],[192,110,26],[218,118,24],[240,136,20],[150,140,18],[200,138,18],[228,104,16],[178,98,16]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2f8a3a"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.45}" fill="#3fa64a"/>`).join('')}</g>
+    <g transform="translate(316 196) rotate(-20)"><rect x="-3" y="-6" width="6" height="70" rx="3" fill="#b9b4c8"/><path d="M-10 -6 v-30 M-3.5 -6 v-30 M3.5 -6 v-30 M10 -6 v-30" stroke="#b9b4c8" stroke-width="4" stroke-linecap="round"/><rect x="-12" y="-10" width="24" height="8" rx="3" fill="#b9b4c8"/></g>
+    <g transform="translate(90 210) rotate(20)"><path d="M0 -6 l40 6 l-40 6z" fill="#ff8a3d"/><path d="M0 -4 l-10 -6 M0 0 l-12 0 M0 4 l-10 6" stroke="#2fa36b" stroke-width="3" stroke-linecap="round"/></g>`},
+];
+function t2Guess(st){
+  let gi=0;
+  const show=()=>{const G=GUESS[gi];const [cx,cy,cw,ch]=G.crop;
+    st.innerHTML=`<div class="guess"><div class="photo"><svg id="ph" viewBox="${cx} ${cy} ${cw} ${ch}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Una foto da vicino">${G.art}</svg><div class="pcap" id="pcap">Che cos'è?</div></div>
+      <div class="ask" id="ask"><h3>Secondo te, che cos'è?</h3><div class="opts">${G.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div></div></div>`;
+    sayc(gi?'P0N':'P01');
+    let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const i=+b.dataset.i;b.classList.add(i===G.ok?'right':'pick');
+      const ph=$('#ph',st);
+      tween(1800,t=>{const x=cx*(1-t),y=cy*(1-t),w=cw+(400-cw)*t,h=ch+(300-ch)*t;ph.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`)},
+        ()=>{$('#pcap',st).textContent=G.opts[G.ok];$$('#ask .opt',st).forEach((o,j)=>{if(j===G.ok)o.classList.add('right')});
+          i===G.ok?sayc('P0Y',G.k):sayc(G.k);
+          const n=document.createElement('button');n.className='btn violet';n.textContent=gi<GUESS.length-1?'Un\'altra foto':'Finito!';$('#ask',st).appendChild(n);
+          n.onclick=()=>{gi++;if(gi<GUESS.length)show();else{gi=0;st.innerHTML=`<div class="hello"><div class="bigmascot">${ROBOT_SVG}</div><div class="card"><h2>Fuori dalla foto</h2><p>Da vicino una pozzanghera sembra il mare. Quello che resta fuori dalla foto cambia la storia!</p><button class="btn" id="again">Rigioca</button></div></div>`;$('#again').onclick=show;sayc('P99')}}});
+    })};
+  show();
+}
+
+/* 2b · la cornice nel parco */
+const PW=1400,PH=400,FW=320,FH=240;
+const PARTY=[[60,372,'#ff7aa8',.72,SKIN[0],'#e0a050'],[118,378,'#6c5ce7',.76,SKIN[2],'#1f1a14'],[300,374,'#ffc531',.72,SKIN[1],'#3a2414']];
+const QUEUE=[[1112,372,'#2f8fe0',1,SKIN[3],'#8a5a20'],[1160,374,'#e5484d',.72,SKIN[1],'#2b1a10'],[1196,372,'#2fa36b',1,SKIN[4],'#5a3a22'],[1240,374,'#8e63d2',.95,SKIN[2],'#1f1a14'],[1350,330,'#fff',1,SKIN[0],'#5a3a22']];
+const PEOPLE=[...PARTY,...QUEUE].map(([x,y,,s])=>[x-17*s,y-111*s,34*s,111*s]);
+const CAKE=[150,262,64,44], BIN=[880,300,180,64];
+function parkArt(){
+  let s=`<rect width="${PW}" height="${PH}" fill="#cfeaff"/><circle cx="1180" cy="60" r="34" fill="#ffd23f"/><g fill="#fff" opacity=".9"><ellipse cx="420" cy="70" rx="60" ry="20"/><ellipse cx="460" cy="58" rx="40" ry="22"/><ellipse cx="880" cy="90" rx="70" ry="20"/></g>
+    <rect y="230" width="${PW}" height="${PH-230}" fill="#9fd88a"/><path d="M0 330 Q700 300 ${PW} 340 L${PW} 362 Q700 322 0 352Z" fill="#e9dcb4" opacity=".8"/>`;
+  /* festa */
+  const bal=[[80,150,'#e5484d'],[118,128,'#ffc531'],[230,134,'#2f8fe0'],[272,156,'#2fa36b']];
+  s+=bal.map(([x,y,c])=>`<path d="M${x} ${y+22} Q${x+6} ${y+80} ${x<180?100:250} 290" fill="none" stroke="#8f98ad" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="19" ry="23" fill="${c}"/><ellipse cx="${x-6}" cy="${y-8}" rx="5" ry="7" fill="#fff" opacity=".5"/>`).join('');
+  s+=`<path d="M40 200 Q180 240 330 200" fill="none" stroke="#6c5ce7" stroke-width="3"/>${[0,1,2,3,4,5,6].map(i=>{const t=(i+.5)/7,x=40+290*t,y=200+4*40*t*(1-t);return `<path d="M${x-9} ${y} h18 l-9 16z" fill="${['#e5484d','#ffc531','#2f8fe0','#2fa36b'][i%4]}"/>`}).join('')}`;
+  s+=`<rect x="90" y="300" width="180" height="12" rx="4" fill="#fff"/><path d="M90 306 h180 v14 h-180z" fill="#ffd6e5"/><rect x="104" y="318" width="8" height="46" fill="#a0683a"/><rect x="248" y="318" width="8" height="46" fill="#a0683a"/>
+    <rect x="152" y="276" width="60" height="26" rx="5" fill="#ff8fb3"/><rect x="160" y="262" width="44" height="18" rx="5" fill="#fff4d6"/><rect x="180" y="248" width="4" height="14" fill="#6c5ce7"/><path d="M182 240 q4 5 0 9 q-4 -4 0 -9z" fill="#ffb300"/>`;
+  s+=PARTY.map(p=>person(...p)).join('');
+  /* angolo tranquillo */
+  s+=`<rect x="460" y="190" width="28" height="170" fill="#8a5a30"/><circle cx="474" cy="170" r="72" fill="#3f9e4f"/><circle cx="420" cy="200" r="46" fill="#4fb05e"/><circle cx="530" cy="200" r="46" fill="#4fb05e"/>
+    <rect x="580" y="300" width="130" height="10" rx="4" fill="#a0683a"/><rect x="580" y="324" width="130" height="12" rx="4" fill="#a0683a"/><rect x="590" y="336" width="8" height="28" fill="#7a4a20"/><rect x="692" y="336" width="8" height="28" fill="#7a4a20"/>
+    <g transform="translate(676 324)"><ellipse cx="0" cy="-10" rx="16" ry="11" fill="#8f98ad"/><circle cx="12" cy="-20" r="9" fill="#8f98ad"/><path d="M6 -27 l3 -7 l4 6 M14 -28 l4 -6 l2 7" fill="#8f98ad"/><path d="M-16 -8 q-10 -10 -4 -18" fill="none" stroke="#8f98ad" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M760 364 L790 240 M860 364 L830 240 M780 240 H840" stroke="#e5484d" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M800 244 V320 M820 244 V320" stroke="#8f98ad" stroke-width="2.5"/><rect x="792" y="318" width="36" height="8" rx="3" fill="#ffc531"/>
+    ${[[600,372],[640,378],[720,370],[880,376]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#ff7aa8"/><circle cx="${x}" cy="${y}" r="2" fill="#ffd23f"/>`).join('')}`;
+  /* disordine */
+  s+=`<g transform="translate(920 342) rotate(-12)"><rect x="-44" y="-26" width="86" height="52" rx="8" fill="#6d8a99" stroke="#4a6170" stroke-width="3"/><ellipse cx="42" cy="0" rx="9" ry="26" fill="#2f3f48"/><path d="M-30 -26 v52 M-10 -26 v52 M10 -26 v52" stroke="#4a6170" stroke-width="2"/></g>
+    ${[[978,350],[1000,372],[1022,342],[960,376],[1040,366],[1008,326]].map(([x,y],i)=>`<path d="M${x-9} ${y} l5 -8 l8 2 l6 -4 l2 9 l-6 7 l-9 -1z" fill="${i%2?'#fff':'#e8e4f0'}" stroke="#b9b4c8" stroke-width="1.5"/>`).join('')}
+    <path d="M988 386 q6 -12 14 -4 q-6 4 -14 4z" fill="#ffd23f"/><g transform="translate(1062 352)"><ellipse cx="0" cy="0" rx="24" ry="13" fill="#b07a4a"/><circle cx="-24" cy="-8" r="11" fill="#b07a4a"/><ellipse cx="-29" cy="-14" rx="5" ry="9" fill="#8a5a30"/><circle cx="-31" cy="-5" r="2.5" fill="#1f2a44"/><path d="M-14 10 v12 M12 10 v12 M-6 10 v12 M20 10 v12" stroke="#b07a4a" stroke-width="5" stroke-linecap="round"/><path d="M24 -4 q10 -8 6 -16" fill="none" stroke="#b07a4a" stroke-width="4" stroke-linecap="round"/></g>`;
+  /* fila del gelato */
+  s+=person(...QUEUE[4]);
+  s+=`<g><path d="M1290 250 L1330 200 L1370 250Z" fill="#ff7aa8"/><path d="M1290 250 L1310 225 L1330 250Z" fill="#fff"/><path d="M1330 250 L1350 225 L1370 250Z" fill="#fff"/><rect x="1328" y="250" width="4" height="40" fill="#8f98ad"/>
+    <rect x="1280" y="290" width="104" height="60" rx="8" fill="#fff" stroke="#ff7aa8" stroke-width="4"/><path d="M1290 304 h84 M1290 318 h84" stroke="#ffd6e5" stroke-width="6"/><circle cx="1300" cy="360" r="12" fill="#3a3550"/><circle cx="1366" cy="360" r="12" fill="#3a3550"/>
+    <g transform="translate(1332 330)"><path d="M-7 0 l7 16 l7 -16z" fill="#e4a95c"/><circle cy="-4" r="8" fill="#ff8fb3"/></g></g>`;
+  s+=QUEUE.slice(0,4).map(p=>person(...p)).join('');
+  return s}
+const CHAL=[
+  {t:'Vuoto',ok:f=>PEOPLE.every(r=>ov(r,f)<.08),x:'R1x',n:'R2'},
+  {t:'Festa',ok:f=>ov(CAKE,f)>.6,x:'R2x',n:'R3'},
+  {t:'Disordine',ok:f=>ov(BIN,f)>.5,x:'R3x',n:'R4'},
+  {t:'Pieno di gente',ok:f=>PEOPLE.filter(r=>ov(r,f)>.3).length>=4,x:'R4x',n:'R99'},
+];
+/* quanta parte del rettangolo r sta dentro la cornice f (0…1) */
+function ov(r,f){const w=Math.max(0,Math.min(r[0]+r[2],f[0]+FW)-Math.max(r[0],f[0])),h=Math.max(0,Math.min(r[1]+r[3],f[1]+FH)-Math.max(r[1],f[1]));return w*h/(r[2]*r[3])}
+function t2Frame(st){
+  const ART=parkArt();
+  let fx=540,fy=150,ci=0;const shots=[];
+  st.innerHTML=`<div class="framewrap"><div class="chips" style="padding:0" id="chal"></div>
+    <div class="park"><svg id="park" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Il parco tutto intero, con una cornice da spostare">${ART}<g id="over"></g></svg></div>
+    <div class="ctl"><button class="btn primary" id="snap">Scatta la foto</button></div>
+    <div class="album" id="album"></div></div>`;
+  const svg=$('#park',st),over=$('#over',st);
+  const chips=()=>{$('#chal',st).innerHTML=CHAL.map((c,i)=>`<span class="chip ${i<ci?'ok':i===ci?'now':''}"><span class="n">${i+1}</span>${esc(c.t)}</span>`).join('')};
+  const album=()=>{$('#album',st).innerHTML=CHAL.map((c,i)=>{const sh=shots[i];return `<div class="pol ${sh?'':'empty'}"><svg viewBox="${sh?`${sh[0]} ${sh[1]} ${FW} ${FH}`:`0 0 ${FW} ${FH}`}" aria-hidden="true">${sh?ART:''}</svg><span>${esc(c.t)}</span></div>`}).join('')};
+  const draw=()=>{over.innerHTML=ci>=CHAL.length?'':`<path d="M0 0H${PW}V${PH}H0Z M${fx} ${fy}h${FW}v${FH}h-${FW}Z" fill="#1f1640" fill-opacity=".5" fill-rule="evenodd"/>
+    <rect x="${fx}" y="${fy}" width="${FW}" height="${FH}" fill="none" stroke="#fff" stroke-width="6" rx="4"/>
+    <path d="M${fx+10} ${fy+40}v-30h30 M${fx+FW-40} ${fy+10}h30v30 M${fx+FW-10} ${fy+FH-40}v30h-30 M${fx+40} ${fy+FH-10}h-30v-30" fill="none" stroke="#ffc531" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${fx+FW/2}" cy="${fy+FH/2}" r="16" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`};
+  const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:fx+FW/2,y:fy+FH/2}};
+  const moveTo=pt=>{fx=Math.max(0,Math.min(PW-FW,pt.x-FW/2));fy=Math.max(0,Math.min(PH-FH,pt.y-FH/2));draw()};
+  let drag=false;
+  svg.addEventListener('pointerdown',e=>{if(ci>=CHAL.length)return;drag=true;try{svg.setPointerCapture(e.pointerId)}catch(_){}moveTo(toSvg(e));e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(drag)moveTo(toSvg(e))});
+  const up=()=>{drag=false};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  $('#snap',st).onclick=()=>{if(ci>=CHAL.length)return;const c=CHAL[ci],f=[fx,fy];
+    over.insertAdjacentHTML('beforeend',`<rect x="${fx}" y="${fy}" width="${FW}" height="${FH}" fill="#fff" opacity=".85"><animate attributeName="opacity" from=".85" to="0" dur=".45s" fill="freeze"/></rect>`);
+    if(!c.ok(f)){sayc(c.x);return}
+    shots[ci]=f;ci++;album();chips();
+    if(ci<CHAL.length){sayc(c.n);later(draw,450)}
+    else{draw();$('#snap',st).hidden=true;
+      over.innerHTML=shots.map((s,i)=>`<rect x="${s[0]}" y="${s[1]}" width="${FW}" height="${FH}" fill="none" stroke="${['#6c5ce7','#e5484d','#8a5a30','#2f8fe0'][i]}" stroke-width="6" stroke-dasharray="${i%2?'14 8':'none'}" rx="4"/><rect x="${s[0]+8}" y="${s[1]+8}" width="${CHAL[i].t.length*13+24}" height="32" rx="10" fill="${['#6c5ce7','#e5484d','#8a5a30','#2f8fe0'][i]}"/><text x="${s[0]+20}" y="${s[1]+31}" font-family="Fredoka,sans-serif" font-size="22" font-weight="600" fill="#fff">${esc(CHAL[i].t)}</text>`).join('');
+      sayc('R99');medal('foto');confetti()}};
+  chips();album();draw();sayc('R01');
+}
+
+/* 2c · il panino da pubblicità */
+function burger(o){
+  const tall=o.a,clean=o.b,shine=o.s,fancy=o.f;
+  let s=fancy?`<rect width="300" height="260" fill="url(#gGlow)"/>`:`<rect width="300" height="260" fill="#fff"/><g fill="#ffe3e3">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${i*30}" y="150" width="15" height="110"/>`).join('')}${[0,1,2,3,4,5,6].map(i=>`<rect x="0" y="${152+i*16}" width="300" height="8"/>`).join('')}</g><rect y="0" width="300" height="150" fill="#f2eee6"/>`;
+  s+=`<ellipse cx="150" cy="222" rx="122" ry="24" fill="${fancy?'#2b2340':'#fff'}" stroke="${fancy?'#4a3d7a':'#ddd8ea'}" stroke-width="3"/>`;
+  if(!clean)s+=`<ellipse cx="96" cy="226" rx="16" ry="5" fill="#d9534f" opacity=".7"/><g fill="#c98f4a">${[[200,228],[214,222],[78,216],[230,232],[120,234]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('')}</g>`;
+  if(tall){
+    s+=`<rect x="70" y="182" width="160" height="30" rx="14" fill="#e0a050"/><rect x="62" y="154" width="176" height="30" rx="14" fill="#6b3a1f"/>
+      <path d="M64 152 h172 l-10 10 l-12 16 l-12 -16 l-30 0 l-14 22 l-14 -22 l-30 0 l-10 14 l-10 -14 l-30 0z" fill="#ffc531"/>
+      <path d="M58 148 q12 -12 24 0 q12 -12 24 0 q12 -12 24 0 q12 -12 24 0 q12 -12 24 0 q12 -12 24 0 q12 -12 24 0 v8 h-168z" fill="#3fbf4a"/>
+      <rect x="76" y="124" width="70" height="16" rx="8" fill="#e5484d"/><rect x="152" y="124" width="72" height="16" rx="8" fill="#e5484d"/>
+      <path d="M62 126 Q150 8 238 126 Z" fill="#e8a04a"/>`;
+    if(shine)s+=`<path d="M92 108 Q108 84 136 78" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".55"/><g fill="#fff8e0">${[[124,94],[150,82],[178,90],[202,106],[140,110],[166,102],[112,116],[188,118]].map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="2.2" transform="rotate(${i*25} ${x} ${y})"/>`).join('')}</g>${sparkle(52,60,1)}${sparkle(252,40,.8)}${sparkle(262,150,.6,'#fff')}${sparkle(36,150,.6,'#fff')}`;
+  }else{
+    s+=`<rect x="78" y="194" width="150" height="20" rx="10" fill="#d9a35a"/><g transform="rotate(-4 150 186)"><rect x="76" y="178" width="150" height="18" rx="9" fill="#7a5236"/></g>
+      <path d="M90 176 h70 l-6 12 l-8 -6 l-10 14 l-8 -12 l-38 0z" fill="#f2c94c"/><path d="M168 176 q10 -6 22 0 q-10 6 -22 0z" fill="#a3b86c"/><rect x="190" y="172" width="34" height="10" rx="5" fill="#d0574f"/>
+      <g transform="translate(-6 0) rotate(-5 150 170)"><path d="M78 176 Q150 128 226 176 Z" fill="#cf9550"/></g>`;
+    if(shine)s+=`<g fill="#fff8e0">${[[120,156],[146,150],[172,156],[196,164]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2"/>`).join('')}</g>${sparkle(60,120,.8)}${sparkle(240,110,.7)}`;
+  }
+  return s}
+const TOOLS=[{k:'c',t:'Colori accesi'},{k:'a',t:'Più alto'},{k:'b',t:'Via le briciole'},{k:'s',t:'Brillantini'},{k:'f',t:'Sfondo elegante'}];
+function t2Retouch(st){
+  const o={c:0,a:0,b:0,s:0,f:0};let told=false;
+  st.innerHTML=`<div class="retouch"><div class="pair">
+      <div class="side"><h3>Il panino vero</h3><svg viewBox="0 0 300 260" role="img" aria-label="Il panino vero, un po' schiacciato">${burger({})}</svg></div>
+      <div class="side"><h3 id="dopoT">Lo stesso panino</h3><svg id="dopo" viewBox="0 0 300 260" role="img" aria-label="Lo stesso panino, da ritoccare"></svg></div></div>
+    <div class="tools2">${TOOLS.map(t=>`<button class="tool" data-k="${t.k}" aria-pressed="false">${esc(t.t)}</button>`).join('')}</div></div>`;
+  const dopo=$('#dopo',st);
+  const draw=()=>{dopo.innerHTML=burger(o);dopo.style.filter=o.c?'saturate(1.7) contrast(1.08) brightness(1.06)':'none'};
+  $$('.tool',st).forEach(b=>b.onclick=()=>{const k=b.dataset.k;o[k]=o[k]?0:1;b.setAttribute('aria-pressed',o[k]?'true':'false');draw();
+    const n=Object.values(o).filter(Boolean).length;
+    if(n>=3&&!told){told=true;$('#dopoT',st).textContent='Il panino da pubblicità';sayc('K99')}
+    else if(o[k])sayc('K'+k)});
+  draw();sayc('K01');
+}
+const t2Together=st=>together(st,{id:'t2',k1:'J01',k2:'J02',title:'Missione: la stessa casa, due storie',
+  text:'Con il telefono di un grande, fotografate lo stesso angolo di casa. Non si sposta niente: si cambia solo la cornice!',
+  todo:['Una foto in cui sembra tutto ordinatissimo','Una foto dello stesso angolo in cui sembra tutto disordinatissimo','Un giocattolo piccolo fotografato da vicinissimo, che sembri gigante','Mostrate le foto a qualcuno di famiglia: cosa pensa che sia successo?'],
+  week:'Una foto vera può raccontare una storia sbagliata?',
+  adult:'Niente persone nelle foto, solo cose. Poi guardatele insieme: è la stessa casa, ma raccontano due storie diverse. Se vi va, raccontate di una volta in cui una foto vi ha fatto credere una cosa che non era vera.',
+  next:'Prossima tappa: le pubblicità travestite.'});
+
+/* =========================================================
+   Tappe e navigazione
+   ========================================================= */
+const CH=[
+  {id:'ciao',title:'Ciao!',medal:null,steps:[chHello]},
+  {id:'t1',title:'1 · Messaggi',medal:'messaggi',steps:[t1Hunt,t1Questions,t1Game,t1Feel,t1Together]},
+  {id:'t2',title:'2 · Fuori dalla foto',medal:'foto',steps:[t2Guess,t2Frame,t2Retouch,t2Together]},
+];
+const chIndex=()=>Math.max(0,CH.findIndex(c=>c.id===S.cid));
+function renderNav(){
+  const ci=chIndex();
+  $('#chapters').innerHTML=CH.map((c,i)=>`<button class="chap" data-i="${i}" ${i===ci?'aria-current="step"':''}>${c.medal?`<span class="dot ${S.medals[c.medal]?'on':''}"></span>`:''}${esc(c.title)}</button>`).join('');
+  $$('#chapters .chap').forEach(b=>b.onclick=()=>go(+b.dataset.i,0));
+  const last=ci===CH.length-1&&S.step===CH[ci].steps.length-1;
+  $('#prev').disabled=ci===0&&S.step===0;$('#next').disabled=last;
+  const endOfCh=S.step===CH[ci].steps.length-1;
+  $('#next').textContent=last?'Fine':endOfCh?`Avanti: tappa ${ci+1}`:'Avanti';
+}
+function go(ci,step=0){
+  RUN++;stopSpeak();
+  ci=Math.max(0,Math.min(CH.length-1,ci|0));step=Math.max(0,Math.min(CH[ci].steps.length-1,step|0));
+  S.cid=CH[ci].id;S.step=step;save();renderNav();
+  stage.innerHTML='';
+  try{CH[ci].steps[step](stage)}
+  catch(err){console.error(err);stage.innerHTML=`<p class="placeholder">Ops, qualcosa si è inceppato. Prova la parte successiva!</p>`}
+}
+$('#next').onclick=()=>{const ci=chIndex(),c=CH[ci];if(S.step<c.steps.length-1)go(ci,S.step+1);else if(ci<CH.length-1)go(ci+1,0)};
+$('#prev').onclick=()=>{const ci=chIndex();if(S.step>0)go(ci,S.step-1);else if(ci>0)go(ci-1,CH[ci-1].steps.length-1)};
+
+/* avvio */
+$('#brand').innerHTML=`${ROBOT_SVG}<h1>Detective digitali</h1>`;
+mascotEl.innerHTML=ROBOT_SVG;
+if(canSpeak){
+  const vb=$('#voiceBtn'),ls=$('#listen');vb.hidden=false;ls.hidden=false;ls.innerHTML=SPEAKER;
+  const upd=()=>{vb.innerHTML=`${SPEAKER}<span>Voce ${S.voice?'sì':'no'}</span>`;vb.setAttribute('aria-pressed',S.voice?'true':'false')};
+  vb.onclick=()=>{S.voice=!S.voice;save();upd();if(S.voice)speak(lastSay);else stopSpeak()};
+  ls.onclick=()=>speak(lastSay);upd();
+  const sel=document.createElement('select');sel.id='voiceSel';sel.className='iconbtn';sel.setAttribute('aria-label','Scegli la voce');sel.hidden=true;
+  vb.after(sel);
+  const fill=()=>{const vs=itVoices();if(!vs.length){sel.hidden=true;return}const cur=pickVoice();
+    sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(v.name.replace(/\s*\(.*\)$/,''))}${voiceScore(v)>=20?' ★':''}</option>`).join('');sel.hidden=false};
+  sel.onchange=()=>{S.voiceName=sel.value;save();speak(lastSay)};
+  try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
+  fill();setTimeout(fill,800);
+}
+$('#resetBtn').onclick=()=>{if($('.confirm',stage))return;const c=document.createElement('div');c.className='confirm';
+  c.innerHTML=`<div class="confirm-box" role="dialog" aria-label="Ricominciare da capo?"><h2>Ricominciare da capo?</h2>
+    <p>Si cancellano il nome, le medaglie e le missioni spuntate. Si riparte dalla prima pagina.</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="rNo">No, continua</button><button class="btn primary" id="rYes">Sì, ricomincia</button></div></div>`;
+  stage.appendChild(c);$('#rNo').onclick=()=>c.remove();
+  $('#rYes').onclick=()=>{Object.assign(S,{name:'',cid:'ciao',step:0,medals:{},hunt:{}});save();renderMedals();go(0,0)}};
+renderMedals();
+go(chIndex(),S.step);
+}
+</script>
+</body>
+</html>

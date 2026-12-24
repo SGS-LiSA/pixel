@@ -1,0 +1,197 @@
+/* =========================================================
+   TAPPA 3 · Pubblicità travestite
+   ========================================================= */
+/* quadretti 160×98 della finta app dei video */
+const flower=(x,y,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-7" rx="4.5" ry="7" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#ffd23f"/></g>`;
+const butterfly=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C-10 -34 -46 -34 -38 -6 C-34 8 -12 8 0 2 C12 8 34 8 38 -6 C46 -34 10 -34 0 0Z" fill="#ff9d3b" stroke="#7a3a00" stroke-width="2.5"/><path d="M0 2 C-14 6 -28 14 -20 28 C-12 36 -2 20 0 8 C2 20 12 36 20 28 C28 14 14 6 0 2Z" fill="#ffc531" stroke="#7a3a00" stroke-width="2.5"/><circle cx="-26" cy="-14" r="5" fill="#fff"/><circle cx="26" cy="-14" r="5" fill="#fff"/><rect x="-3" y="-14" width="6" height="36" rx="3" fill="#4a2a10"/><path d="M-1 -14 q-6 -12 -12 -12 M1 -14 q6 -12 12 -12" fill="none" stroke="#4a2a10" stroke-width="2" stroke-linecap="round"/></g>`;
+const bunny=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-10" cy="-38" rx="7" ry="20" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><ellipse cx="10" cy="-38" rx="7" ry="20" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><ellipse cx="-10" cy="-36" rx="3" ry="13" fill="#ffb4cf"/><ellipse cx="10" cy="-36" rx="3" ry="13" fill="#ffb4cf"/><circle r="24" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><circle cx="-8" cy="-4" r="3" fill="#1f2a44"/><circle cx="8" cy="-4" r="3" fill="#1f2a44"/><path d="M-3 4 h6 l-3 4z" fill="#ff7aa8"/><path d="M-8 9 q8 8 16 0" fill="none" stroke="#1f2a44" stroke-width="2" stroke-linecap="round"/></g>`;
+const tv=k=>`<svg x="0" y="0" width="160" height="90" viewBox="20 19 160 90">${PIC[k]()}</svg>`;
+const VIDS=[
+  {k:'L5',t:'Come nasce una farfalla',by:'Canale Natura',a:`<rect width="160" height="90" fill="#d8f2ff"/><rect y="66" width="160" height="24" fill="#8fd07a"/>${flower(24,58,'#ff7aa8')}${flower(136,60,'#8e63d2')}${butterfly(80,42,.95)}`},
+  {k:'L1',ad:1,t:'Apro 20 uova a sorpresa!',by:'Pippo Apritutto',a:tv('unbox')},
+  {k:'L6',t:'Gatto Baffo e la luna',by:'Cartoni Baffo',a:tv('cat')},
+  {k:'L2',ad:1,t:'La merenda di coniglietto Bip',by:'Merendine Bip',a:`<rect width="160" height="90" fill="#ffe3ee"/>${bunny(50,58,.95)}<g transform="translate(112 48) rotate(8)"><rect x="-24" y="-20" width="48" height="40" rx="5" fill="#8e63d2"/><path d="M-24 -20 l6 -5 6 5 6 -5 6 5 6 -5 6 5 6 -5 6 5" fill="#6c42b0"/><text y="7" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="19" fill="#ffe066">BIP!</text></g>${sparkle(142,16,.6)}${sparkle(88,18,.5)}`},
+  {k:'L4',ad:1,t:'La canzone del Super Razzo',by:'Razzo Giocattoli',a:tv('razzo')},
+  {k:'L7',t:'Disegniamo un pesce',by:'La maestra Rosa',a:`<rect width="160" height="90" fill="#f1dcb8"/><rect x="26" y="10" width="100" height="70" rx="3" fill="#fff"/><path d="M48 45 q24 -26 48 0 q-24 26 -48 0z M96 45 l14 -12 v24z" fill="#bfe3ff" stroke="#2f6fd0" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="42" r="3" fill="#1f2a44"/><g transform="translate(112 62) rotate(-40)"><rect x="0" y="-5" width="40" height="10" fill="#ffc531"/><path d="M0 -5 l-12 5 l12 5z" fill="#f4c7a1"/><path d="M-8 -1.7 l-4 1.7 l4 1.7z" fill="#1f2a44"/></g>`},
+  {k:'L3',ad:1,t:'Crock! Che bontà!',by:'Parte prima del cartone',a:`<rect width="160" height="90" fill="#ffe9c9"/><svg x="20" y="2" width="124" height="87" viewBox="0 0 200 140">${PIC.cereali()}</svg><rect x="4" y="74" width="50" height="13" rx="3" fill="#1f2a44"/><text x="29" y="84" text-anchor="middle" font-family="Lexend,sans-serif" font-size="9" fill="#fff">Pubblicità</text>`},
+  {k:'L8',t:'La canzone della pioggia',by:'Coro dei bambini',a:`<rect width="160" height="90" fill="#a9c8ea"/><g fill="#fff"><circle cx="58" cy="28" r="14"/><circle cx="80" cy="20" r="18"/><circle cx="102" cy="29" r="13"/><rect x="45" y="27" width="70" height="15" rx="7"/></g><path d="M56 50 l-4 11 M74 50 l-4 11 M92 50 l-4 11 M110 50 l-4 11 M64 68 l-4 11 M82 68 l-4 11 M100 68 l-4 11" stroke="#2f6fd0" stroke-width="4" stroke-linecap="round"/><g fill="#4b3bb8"><circle cx="24" cy="62" r="5"/><rect x="27" y="42" width="2.6" height="20"/><circle cx="134" cy="54" r="5"/><rect x="137" y="34" width="2.6" height="20"/></g>`},
+];
+/* 3a · trova la pubblicità */
+function t3Find(st){
+  sayc('L01');
+  st.innerHTML=`<div class="app3"><div class="chips" style="padding:0"><span class="chip now" id="cnt"><span class="n">0</span> pubblicità scoperte su 4</span></div>
+    <div class="vids">${VIDS.map((v,i)=>`<button class="vid" data-i="${i}"><svg class="th" viewBox="0 0 160 90" aria-hidden="true">${v.a}</svg><b>${esc(v.t)}</b><span class="by">${esc(v.by)}</span></button>`).join('')}</div></div>`;
+  const found=new Set();
+  $$('.vid',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=VIDS[i],was=found.size;
+    if(!$('.tag',b)){b.classList.add(v.ad?'ad':'noad');b.insertAdjacentHTML('beforeend',`<span class="tag">${v.ad?'Pubblicità!':'Non è pubblicità'}</span>`)}
+    if(v.ad)found.add(i);
+    const c=$('#cnt',st);c.innerHTML=`<span class="n">${found.size}</span> pubblicità scoperte su 4`;
+    if(found.size===4&&was<4){c.className='chip ok';sayc(v.k,'L9');confetti()}else sayc(v.k)});
+}
+
+/* scene con punti da toccare (3b e 4a) */
+function hotScene(st,o){
+  st.innerHTML=`<div class="chips"><span class="chip now" id="cnt"><span class="n">0</span> ${o.what} su ${o.items.length}</span></div><div class="scene-wrap"><svg viewBox="0 0 1000 520" role="img" aria-label="${esc(o.label)}">${o.bg}${o.items.map((it,i)=>{const [x,y,w,h]=it.r;return `<g class="hot" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.n)}">${it.g}<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="18"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>${it.bub?`<g class="bub">${it.bub}</g>`:''}<g class="tick" transform="translate(${x+w-14} ${y+14})"><circle r="17" fill="#2fa36b" stroke="#fff" stroke-width="3"/><path d="M-8 0 l5 6 l10 -11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>`}).join('')}</svg></div>`;
+  const found=new Set();
+  $$('.hot',st).forEach(g=>{const hit=()=>{const i=+g.dataset.i,was=found.size,n=o.items.length;g.classList.add('found');found.add(i);
+      const c=$('#cnt',st);c.innerHTML=`<span class="n">${found.size}</span> ${o.what} su ${n}`;
+      if(found.size===n&&was<n){c.className='chip ok';sayc(o.items[i].k,o.end);confetti()}else sayc(o.items[i].k)};
+    g.addEventListener('click',hit);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit()}})});
+}
+/* 3b · gli indizi dentro il video */
+const gift=(x,y,w,h,c,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="${x+w/2-6}" y="${y}" width="12" height="${h}" fill="${r}"/><path d="M${x+w/2} ${y} q-26 -26 -30 -6 q4 10 30 6 q26 -26 30 -6 q-4 10 -30 6z" fill="${r}"/>`;
+function t3Clues(st){
+  sayc('M01');
+  hotScene(st,{what:'indizi trovati',label:'Un video in cui un bambino mostra un razzo giocattolo',end:'M5',
+    bg:`<rect width="1000" height="520" fill="#2b2740"/><rect x="20" y="16" width="960" height="446" rx="12" fill="#ffe7a8"/><g fill="#ffdd88">${[0,1,2,3,4,5].map(i=>`<rect x="${60+i*160}" y="16" width="80" height="330"/>`).join('')}</g><rect x="20" y="380" width="960" height="82" fill="#c98f4a"/><rect x="20" y="372" width="960" height="14" fill="#a0683a"/>
+      <g transform="translate(0 -4)">${person(330,470,'#2fa36b',2.7,SKIN[1],'#2b1a10')}</g><rect x="20" y="380" width="960" height="82" fill="#c98f4a"/><rect x="20" y="372" width="960" height="14" fill="#a0683a"/>
+      <rect y="462" width="1000" height="58" fill="#2b2740"/><rect x="20" y="484" width="960" height="12" rx="6" fill="#4a4366"/><rect x="20" y="484" width="340" height="12" rx="6" fill="#ff5a5f"/><circle cx="360" cy="490" r="12" fill="#ff5a5f"/>`,
+    items:[
+      {k:'M1',n:'La scritta piccola',r:[32,26,262,44],g:`<rect x="42" y="34" width="206" height="28" rx="6" fill="#1f2a44" opacity=".85"/><text x="145" y="53" text-anchor="middle" font-family="Lexend,sans-serif" font-size="15" fill="#fff">Promozione a pagamento</text>`},
+      {k:'M4',n:'La frase del bambino',r:[414,40,290,112],g:`<path d="M440 48 h240 q16 0 16 16 v60 q0 16 -16 16 h-226 l-34 24 l8 -34 q-4 -4 -4 -10 v-56 q0 -16 16 -16z" fill="#fff" stroke="#c9b26a" stroke-width="3"/><text x="560" y="86" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="27" fill="#1f2a44">Chiedilo a mamma<tspan x="560" dy="32">e papà!</tspan></text>`},
+      {k:'M2',n:'La scatola gigante',r:[438,172,220,214],g:`<rect x="450" y="182" width="196" height="196" rx="8" fill="#6c5ce7" stroke="#4b3bb8" stroke-width="5"/><text x="548" y="222" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="25" fill="#ffe066">SUPER RAZZO</text><g transform="translate(548 312) rotate(25) scale(1.25)"><path d="M0 -50 q20 20 14 56 h-28 q-6 -36 14 -56z" fill="#fff"/><circle cy="-16" r="8" fill="#6ff2e1" stroke="#4b3bb8" stroke-width="2"/><path d="M-14 0 l-14 20 h14z M14 0 l14 20 h-14z" fill="#e5484d"/><path d="M-9 8 q9 30 18 0z" fill="#ffb300"/></g>${sparkle(476,262,1)}${sparkle(622,350,.9)}`},
+      {k:'M3',n:'I pacchi regalo',r:[700,170,264,216],g:`${gift(720,290,110,84,'#2f8fe0','#fff')}${gift(840,270,112,104,'#e5484d','#ffc531')}${gift(770,206,110,80,'#2fa36b','#ffe066')}<g transform="rotate(-6 900 236)"><rect x="852" y="216" width="104" height="44" rx="6" fill="#fff" stroke="#b9b0e0" stroke-width="2"/><text x="904" y="235" text-anchor="middle" font-family="Lexend,sans-serif" font-size="14" fill="#1f2a44">Regalo<tspan x="904" dy="17">della ditta</tspan></text></g>`},
+    ]});
+}
+/* 3c · lo spot del giocattolo che non esiste */
+const TOYS=[
+  {t:'Il Sasso Chiacchierone',no:['Non parla: è un sasso','Costa 20 euro','In giardino ce ne sono gratis'],a:`<path d="M-44 26 q-14 -34 14 -50 q34 -18 58 6 q24 26 10 44z" fill="#9aa3b5" stroke="#6b7488" stroke-width="3"/><circle cx="-10" cy="-4" r="6" fill="#fff"/><circle cx="16" cy="-4" r="6" fill="#fff"/><circle cx="-9" cy="-3" r="3" fill="#1f2a44"/><circle cx="17" cy="-3" r="3" fill="#1f2a44"/><path d="M-8 11 q11 9 22 0" fill="none" stroke="#1f2a44" stroke-width="3" stroke-linecap="round"/>`},
+  {t:'Il Calzino Volante',no:['Vola solo se lo lanci','Ne vendono uno solo, non due','Le ali si staccano subito'],a:`<path d="M-14 -10 q-34 -26 -44 -4 q8 18 40 18z M20 -10 q34 -26 44 -4 q-8 18 -40 18z" fill="#fff" stroke="#b9b0e0" stroke-width="3" stroke-linejoin="round"/><path d="M-14 -38 h32 v38 q0 6 8 10 q18 8 12 18 q-4 6 -16 6 h-24 q-12 0 -12 -14z" fill="#ff7aa8" stroke="#c4467a" stroke-width="3" stroke-linejoin="round"/><path d="M-14 -38 h32 v11 h-32z M-13 -14 h31 v9 h-31z" fill="#ffe066"/><circle cx="-3" cy="6" r="2.6" fill="#1f2a44"/><circle cx="9" cy="6" r="2.6" fill="#1f2a44"/><path d="M-2 13 q5 5 10 0" fill="none" stroke="#1f2a44" stroke-width="2.4" stroke-linecap="round"/>`},
+  {t:'Il Cucchiaio Canterino',no:['Le pile si comprano a parte','Sa una canzone sola','Non si può mettere nella minestra'],a:`<rect x="-5" y="-2" width="10" height="40" rx="5" fill="#8f98ad"/><ellipse cy="-20" rx="21" ry="25" fill="#cfd5e2" stroke="#8f98ad" stroke-width="3"/><circle cx="-7" cy="-24" r="3" fill="#1f2a44"/><circle cx="7" cy="-24" r="3" fill="#1f2a44"/><ellipse cy="-11" rx="6" ry="7" fill="#a0442a"/><g fill="#4b3bb8"><circle cx="34" cy="-20" r="5"/><rect x="37" y="-40" width="2.6" height="20"/><circle cx="-38" cy="0" r="5"/><rect x="-35" y="-20" width="2.6" height="20"/></g>`},
+];
+const TRICKS=[{k:'g',t:'Gigante'},{k:'p',t:'Scritta esagerata'},{k:'b',t:'Bambini felici'},{k:'f',t:'Solo per oggi!'},{k:'l',t:'Luci e musica'}];
+const plainToy=T=>`<rect width="300" height="260" fill="#f2eee6"/><rect y="176" width="300" height="84" fill="#e2d3bd"/><ellipse cx="150" cy="194" rx="46" ry="8" fill="#0002"/><g transform="translate(150 164) scale(.75)">${T.a}</g>`;
+function spotArt(T,o){
+  const TX=(x,y,s,c,t,e='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="${s}" fill="${c}" ${e}>${t}</text>`;
+  let s='';
+  if(o.l){s+=`<rect width="300" height="260" fill="#ffc531"/>`;for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/12;s+=`<path d="M150 135 L${(150+260*Math.cos(a)).toFixed(0)} ${(135+260*Math.sin(a)).toFixed(0)} L${(150+260*Math.cos(b)).toFixed(0)} ${(135+260*Math.sin(b)).toFixed(0)}Z" fill="#ffe27a"/>`}
+    s+=`${sparkle(38,96,.9,'#fff')}${sparkle(262,92,.8,'#fff')}<g fill="#4b3bb8"><circle cx="30" cy="140" r="6"/><rect x="33.5" y="116" width="3" height="24"/><circle cx="262" cy="140" r="6"/><rect x="265.5" y="116" width="3" height="24"/></g>`}
+  else s+=`<rect width="300" height="260" fill="#f2eee6"/><rect y="176" width="300" height="84" fill="#e2d3bd"/>`;
+  s+=`<ellipse cx="150" cy="${o.g?202:194}" rx="${o.g?90:46}" ry="8" fill="#0002"/><g transform="translate(150 ${o.g?138:164}) scale(${o.g?1.6:.75})">${T.a}</g>`;
+  if(o.b)s+=`<g class="jump">${person(38,246,'#e5484d',.74,SKIN[0],'#8a5a20')}<path d="M26 192 l-12 -20 M50 192 l12 -20" stroke="${SKIN[0]}" stroke-width="7" stroke-linecap="round"/></g><g class="jump" style="animation-delay:.3s">${person(262,246,'#2f8fe0',.74,SKIN[2],'#1f1a14')}<path d="M250 192 l-12 -20 M274 192 l12 -20" stroke="${SKIN[2]}" stroke-width="7" stroke-linecap="round"/></g>`;
+  if(o.p)s+=`<rect x="14" y="10" width="272" height="38" rx="12" fill="#e5484d"/>${TX(150,37,22,'#fff','IL PIÙ BELLO DEL MONDO!')}`;
+  if(o.f)s+=`<g transform="rotate(-4 150 232)"><rect x="80" y="214" width="140" height="34" rx="10" fill="#4b3bb8"/>${TX(150,239,22,'#ffe066','SOLO OGGI!')}</g>`;
+  return s}
+function t3Spot(st){
+  const pick=()=>{sayc('N01');
+    st.innerHTML=`<div class="toys">${TOYS.map((T,i)=>`<button class="toy" data-i="${i}"><svg viewBox="-75 -55 150 105" aria-hidden="true">${T.a}</svg><b>${esc(T.t)}</b></button>`).join('')}</div>`;
+    $$('.toy',st).forEach(b=>b.onclick=()=>make(TOYS[+b.dataset.i]))};
+  const make=T=>{const o={};let told=false;
+    st.innerHTML=`<div class="retouch spot"><div class="pair"><div class="side"><h3>Com'è davvero</h3><svg viewBox="0 0 300 260" role="img" aria-label="${esc(T.t)}, com'è davvero">${plainToy(T)}</svg></div>
+      <div class="side"><h3>Il tuo spot</h3><svg id="spot" viewBox="0 0 300 260" role="img" aria-label="Lo spot di ${esc(T.t)}"></svg></div></div>
+      <div class="tools2">${TRICKS.map(t=>`<button class="tool" data-k="${t.k}" aria-pressed="false">${esc(t.t)}</button>`).join('')}</div><div class="ctl" id="after"></div></div>`;
+    const draw=()=>{$('#spot',st).innerHTML=spotArt(T,o)};
+    $$('.tool',st).forEach(b=>b.onclick=()=>{const k=b.dataset.k;o[k]=!o[k];b.setAttribute('aria-pressed',o[k]?'true':'false');draw();
+      if(!told&&TRICKS.every(t=>o[t.k])){told=true;sayc('N'+k,'N03');
+        const a=$('#after',st);a.innerHTML=`<button class="btn primary" id="uns">Cosa non dice lo spot?</button>`;a.scrollIntoView({block:'nearest'});
+        $('#uns',st).onclick=()=>{a.innerHTML=`<ul class="unsaid">${T.no.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><button class="btn" id="again">Un altro giocattolo</button>`;$('#again',st).onclick=pick;a.scrollIntoView({block:'nearest'});sayc('N99');medal('spot');confetti()}}
+      else if(o[k])sayc('N'+k)});
+    draw();sayc('N02')};
+  pick();
+}
+const t3Together=st=>together(st,{id:'t3',k1:'O01',k2:'O02',title:'Missione: lo spot più esagerato',
+  text:'Inventate un giocattolo che non esiste e fate lo spot dal vivo, davanti a tutta la famiglia. Usate tutti i trucchi!',
+  todo:['Disegnate il giocattolo e dategli un nome buffo','Inventate una frase esagerata e una canzoncina','Fate lo spot davanti alla famiglia','Chi guarda dice quali trucchi ha scoperto','Alla fine dite la verità: cosa non diceva lo spot?'],
+  week:'C\'è una cosa che hai voluto tanto dopo averla vista in un video? La vuoi ancora?',
+  adult:'Quando guardate un video insieme, giocate a chi trova per primo la scritta «pubblicità» o «promozione a pagamento». Attenzione: a volte la scritta non c\'è. Raccontate anche voi di una cosa comprata per colpa di uno spot. Volere le cose è normale: il gioco è accorgersi di chi ci ha fatto venire voglia.',
+  next:'Prossima tappa: vero, sbagliato o inventato?'});
+
+/* =========================================================
+   TAPPA 4 · Vero, sbagliato o inventato?
+   ========================================================= */
+const BINS={
+  vero:{t:'Vero',c:'#2fa36b',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#2fa36b"/><path d="M11 21l6 6 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+  sbagliato:{t:'Sbagliato',c:'#d9730d',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff9d3b"/><circle cx="13" cy="17" r="2.6" fill="#5a2a00"/><circle cx="27" cy="17" r="2.6" fill="#5a2a00"/><path d="M9 11 q4 -4 8 -1 M23 9 q4 -1 8 3" fill="none" stroke="#5a2a00" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="27" r="3.6" fill="#5a2a00"/></svg>`},
+  inventato:{t:'Inventato',c:'#6c5ce7',i:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#6c5ce7"/><path d="M9 31 L25 15" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="${STAR}" transform="translate(27 13) scale(.6)" fill="#ffe066"/><circle cx="13" cy="13" r="2" fill="#ffe066"/><circle cx="30" cy="28" r="2" fill="#ffe066"/></svg>`},
+};
+/* 4a · chi ha mangiato la torta? */
+function t4Cake(st){
+  sayc('T01');
+  const bub=(x,y,l1,l2,bin)=>`<path d="M${x-98} ${y} h196 q14 0 14 14 v66 q0 14 -14 14 h-82 l-16 22 l-16 -22 h-82 q-14 0 -14 -14 v-66 q0 -14 14 -14z" fill="#fff" stroke="#c9bfee" stroke-width="3"/><text x="${x}" y="${y+38}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="21" fill="#1f2a44">${l1}<tspan x="${x}" dy="31">${l2}</tspan></text><rect x="${x-72}" y="462" width="144" height="42" rx="21" fill="${BINS[bin].c}"/><text x="${x}" y="491" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="25" fill="#fff">${BINS[bin].t}</text>`;
+  const kid=(k,n,x,c,sk,h,b,l1,l2)=>({k,n,r:[x-62,150,124,304],g:person(x,450,c,2.5,sk,h),bub:bub(x,18,l1,l2,b)});
+  hotScene(st,{what:'bambini ascoltati',label:'Una cucina con un piatto vuoto, un cane con il muso pieno di panna, una gatta e tre bambini',end:'T4',
+    bg:`<rect width="1000" height="520" fill="#fdeedd"/><g fill="#f8dfc4">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="${i*100}" width="50" height="400"/>`).join('')}</g><rect y="400" width="1000" height="120" fill="#d9b48a"/>
+      <rect x="690" y="262" width="290" height="18" rx="6" fill="#a0683a"/><rect x="712" y="280" width="16" height="150" fill="#8a5a30"/><rect x="942" y="280" width="16" height="150" fill="#8a5a30"/>
+      <ellipse cx="835" cy="256" rx="84" ry="13" fill="#fff" stroke="#cfc7ea" stroke-width="3"/><path d="M806 254 q8 -16 22 -8 q10 -6 14 8z" fill="#8b5a3c"/><path d="M808 249 q12 -14 30 0" fill="none" stroke="#fff4d6" stroke-width="6" stroke-linecap="round"/><g fill="#8b5a3c"><circle cx="870" cy="254" r="4"/><circle cx="886" cy="258" r="3"/><circle cx="780" cy="257" r="3"/></g>
+      <g transform="translate(790 392)"><ellipse cx="38" cy="22" rx="46" ry="26" fill="#b07a4a"/><path d="M80 14 q22 -14 16 -34" fill="none" stroke="#b07a4a" stroke-width="10" stroke-linecap="round"/><rect x="6" y="36" width="13" height="28" rx="6" fill="#9a6538"/><rect x="58" y="36" width="13" height="28" rx="6" fill="#9a6538"/><circle cx="-12" cy="-8" r="33" fill="#b07a4a"/><ellipse cx="-38" cy="-16" rx="11" ry="23" fill="#8a5a30"/><ellipse cx="14" cy="-16" rx="11" ry="23" fill="#8a5a30"/><circle cx="-22" cy="-14" r="4.5" fill="#1f2a44"/><circle cx="-2" cy="-14" r="4.5" fill="#1f2a44"/><path d="M-32 4 q-2 -10 9 -9 q11 -7 21 0 q13 -1 10 9 q4 14 -10 13 q-11 8 -20 0 q-14 0 -10 -13z" fill="#fff" stroke="#efe6d6" stroke-width="2"/><ellipse cx="-12" cy="0" rx="7" ry="5" fill="#1f2a44"/></g>
+      <g transform="translate(918 214)"><path d="M-22 40 q-6 -46 22 -46 q28 0 22 46z" fill="#6b7488"/><path d="M-20 -16 l-2 -24 l16 12z M20 -16 l2 -24 l-16 12z" fill="#6b7488"/><circle cy="-14" r="22" fill="#6b7488"/><circle cx="-8" cy="-17" r="4" fill="#c8f08a"/><circle cx="8" cy="-17" r="4" fill="#c8f08a"/><circle cx="-8" cy="-17" r="1.8" fill="#1f2a44"/><circle cx="8" cy="-17" r="1.8" fill="#1f2a44"/><path d="M-3 -9 h6 l-3 4z" fill="#ff7aa8"/><path d="M-8 -7 l-24 -5 M-8 -4 l-24 4 M8 -7 l24 -5 M8 -4 l24 4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`,
+    items:[kid('T1','Sara',136,'#ff7aa8',SKIN[0],'#8a4a1a','vero','«È stato il cane,','l\'ho visto io!»'),
+      kid('T2','Leo',366,'#2fa36b',SKIN[2],'#1f1a14','sbagliato','«È stata la gatta:','ha i baffi bianchi!»'),
+      kid('T3','Tommi',596,'#2f8fe0',SKIN[1],'#e0a050','inventato','«È stato un drago,','ah ah ah!»')]});
+}
+/* 4b · le 3 domande per controllare */
+const Q3=[
+  {k:'U1',t:'Chi lo dice?',p:'Un\'esperta, un amico, uno sconosciuto?',i:QCARDS[0].i},
+  {k:'U2',t:'Come fa a saperlo?',p:'L\'ha visto, l\'ha studiato, gliel\'hanno detto?',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#fff1c7"/><path d="M12 42 q30 -34 60 0 q-30 34 -60 0z" fill="#fff" stroke="#e3a400" stroke-width="5" stroke-linejoin="round"/><circle cx="42" cy="42" r="12" fill="#2f8fe0"/><circle cx="42" cy="42" r="5" fill="#1f2a44"/></svg>`},
+  {k:'U3',t:'Lo dicono anche altri?',p:'Un libro, la maestra, mamma e papà: qualcuno di cui mi fido.',i:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#dff5e8"/><circle cx="24" cy="36" r="8" fill="#2fa36b"/><circle cx="60" cy="36" r="8" fill="#2fa36b"/><path d="M10 60 q14 -24 28 0z M46 60 q14 -24 28 0z" fill="#2fa36b"/><circle cx="42" cy="30" r="10" fill="#1f7a4d"/><path d="M24 64 q18 -34 36 0z" fill="#1f7a4d"/></svg>`},
+];
+function t4Questions(st){
+  sayc('U01');
+  st.innerHTML=`<div class="qcards three">${Q3.map((c,i)=>`<button class="qcard" data-i="${i}" aria-label="Carta ${i+1}"><span class="hide">?</span></button>`).join('')}</div>`;
+  const open=new Set();
+  $$('.qcard',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i,c=Q3[i],was=open.size;
+    b.classList.add('open');b.innerHTML=`${c.i}<h3>${esc(c.t)}</h3><p>${esc(c.p)}</p>`;b.setAttribute('aria-label',c.t);open.add(i);
+    sayc(c.k,...(open.size===3&&was<3?['U4']:[]))});
+}
+/* 4c · le notizie nelle tre scatole (quadri 200×140) */
+const card=(bg,inner)=>`<rect width="200" height="140" rx="14" fill="${bg}"/>${inner}`;
+const NEWS=[
+  {b:'vero',k:'V1',t:'Il polpo ha tre cuori',by:'Lo dice la guida dell\'acquario, che studia i polpi',a:card('#2f7fc4',`<g fill="none" stroke="#ff7a5c" stroke-width="11" stroke-linecap="round"><path d="M78 88 q-30 6 -36 32"/><path d="M88 94 q-14 14 -14 34"/><path d="M100 96 v34"/><path d="M112 94 q14 14 14 34"/><path d="M122 88 q30 6 36 32"/></g><ellipse cx="100" cy="60" rx="36" ry="42" fill="#ff7a5c"/><circle cx="87" cy="70" r="8" fill="#fff"/><circle cx="113" cy="70" r="8" fill="#fff"/><circle cx="88" cy="71" r="4" fill="#1f2a44"/><circle cx="112" cy="71" r="4" fill="#1f2a44"/><path d="M92 86 q8 6 16 0" fill="none" stroke="#7a1a1e" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#bfe3ff" stroke-width="2.5"><circle cx="34" cy="40" r="6"/><circle cx="46" cy="22" r="4"/><circle cx="166" cy="34" r="7"/></g>`)},
+  {b:'sbagliato',k:'V2',t:'Il pipistrello è un uccello',by:'Lo dice Leo, 5 anni: «Vola, quindi è un uccello!»',a:card('#26305e',`<circle cx="160" cy="30" r="15" fill="#fff6c8"/><path d="M100 62 Q70 30 18 48 Q34 60 32 80 Q48 72 58 90 Q72 76 100 92 Q128 76 142 90 Q152 72 168 80 Q166 60 182 48 Q130 30 100 62Z" fill="#8a7cb8" stroke="#5a4d8a" stroke-width="3" stroke-linejoin="round"/><ellipse cx="100" cy="76" rx="16" ry="22" fill="#6d5fa0"/><path d="M86 54 l-4 -20 l14 10z M114 54 l4 -20 l-14 10z" fill="#6d5fa0"/><circle cx="100" cy="56" r="16" fill="#6d5fa0"/><circle cx="94" cy="54" r="3" fill="#fff"/><circle cx="106" cy="54" r="3" fill="#fff"/><path d="M95 63 h10 M97 63 l1.5 4 1.5 -4 M100 63 l1.5 4 1.5 -4" stroke="#fff" stroke-width="1.6" fill="none"/>`)},
+  {b:'inventato',k:'V3',t:'Gli spaghetti crescono sugli alberi',by:'Lo dice la TV, il primo d\'aprile, il giorno degli scherzi',a:card('#cfeaff',`<rect y="112" width="200" height="28" fill="#8fd07a"/><rect x="92" y="62" width="16" height="56" fill="#8a5a30"/><g fill="#3f9e4f"><circle cx="100" cy="38" r="30"/><circle cx="66" cy="48" r="22"/><circle cx="134" cy="48" r="22"/></g><g fill="none" stroke="#fff0b0" stroke-width="4" stroke-linecap="round">${[54,62,70,78,86,114,122,130,138,146].map((x,i)=>`<path d="M${x} 52 q${i%2?5:-5} 18 0 ${40+i%3*5}"/>`).join('')}</g><g fill="none" stroke="#d9a83a" stroke-width="1"><path d="M56 54 v36 M72 54 v36 M124 54 v36 M140 54 v36"/></g>`)},
+  {b:'vero',k:'V4',t:'I fenicotteri sono rosa per quello che mangiano',by:'C\'è scritto in un libro sugli animali',a:card('#d8f2ff',`<rect y="108" width="200" height="32" fill="#6fb7e0"/><path d="M96 82 v44 M112 82 l10 20 l-10 22" fill="none" stroke="#e0608a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="108" cy="72" rx="34" ry="19" fill="#ff8fb3"/><path d="M80 66 q-26 -10 -14 -32 q8 -16 -6 -18" fill="none" stroke="#ff8fb3" stroke-width="10" stroke-linecap="round"/><circle cx="58" cy="18" r="10" fill="#ff8fb3"/><path d="M50 14 q-16 2 -16 16 q8 -2 16 -6z" fill="#fff"/><path d="M34 30 q2 -8 6 -11 l4 7z" fill="#1f2a44"/><circle cx="57" cy="16" r="2.4" fill="#1f2a44"/><path d="M104 66 q18 10 34 2" fill="none" stroke="#e0608a" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#ff7a5c" stroke-width="4" stroke-linecap="round"><path d="M34 120 q8 -8 14 0"/><path d="M152 124 q8 -8 14 0"/></g>`)},
+  {b:'sbagliato',k:'V5',t:'Il Sole gira intorno alla Terra',by:'Lo credevano le persone tanto, tanto tempo fa',a:card('#1f2550',`<ellipse cx="96" cy="74" rx="78" ry="44" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 7" opacity=".7"/><circle cx="96" cy="74" r="27" fill="#2f8fe0"/><path d="M78 62 q12 -12 24 -4 q2 10 -10 12 q-12 6 -14 -8z M98 84 q12 -6 18 0 q-4 12 -14 10z" fill="#3fbf6a"/><circle cx="164" cy="44" r="18" fill="#ffc531" stroke="#ffe27a" stroke-width="6"/><g fill="#fff"><circle cx="24" cy="22" r="2"/><circle cx="70" cy="14" r="1.6"/><circle cx="180" cy="116" r="2"/><circle cx="30" cy="122" r="1.6"/></g>`)},
+  {b:'inventato',k:'V6',t:'È in vendita l\'acqua in polvere: basta aggiungere acqua!',by:'Lo dice un signore che vuole venderti barattoli vuoti',a:card('#ffe9c9',`<rect x="62" y="34" width="76" height="92" rx="10" fill="#bfe3ff" stroke="#2f6fd0" stroke-width="4"/><rect x="58" y="22" width="84" height="18" rx="6" fill="#2f6fd0"/><rect x="70" y="58" width="60" height="46" rx="6" fill="#fff"/><text x="100" y="78" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="14" fill="#2f6fd0">ACQUA<tspan x="100" dy="16">in polvere</tspan></text>${sparkle(36,44,.8)}${sparkle(164,60,.8)}`)},
+  {b:'vero',k:'V7',t:'Le farfalle sentono i sapori con le zampe',by:'Lo dice una scienziata che studia gli insetti',a:card('#d8f2ff',`<rect y="112" width="200" height="28" fill="#8fd07a"/>${flower(34,104,'#ff7aa8')}${flower(168,106,'#8e63d2')}<path d="M100 140 V106" stroke="#2fa36b" stroke-width="5"/><g transform="translate(100 100) scale(1.7)">${flower(0,0,'#ff8fb3')}</g>${butterfly(100,58,1.15)}`)},
+  {b:'sbagliato',k:'V8',t:'Lo struzzo nasconde la testa sotto la sabbia',by:'Lo dice un signore che l\'ha visto da molto lontano',a:card('#ffe2b0',`<rect y="104" width="200" height="36" fill="#e9c47c"/><path d="M112 74 v44 M130 74 v44" stroke="#d99a7a" stroke-width="6" stroke-linecap="round"/><ellipse cx="122" cy="58" rx="40" ry="27" fill="#3a3550"/><path d="M156 50 q22 -8 18 -22 q-14 0 -26 12z" fill="#fff"/><path d="M88 62 q-28 6 -30 46" fill="none" stroke="#d99a7a" stroke-width="9" stroke-linecap="round"/><path d="M34 112 q24 -20 48 0z" fill="#d9ae5e"/><circle cx="172" cy="118" r="4" fill="#d9ae5e"/><circle cx="28" cy="126" r="3" fill="#d9ae5e"/>`)},
+  {b:'inventato',k:'V9',t:'Un unicorno ha vinto la gara di corsa della scuola',by:'Lo dice Tommi, ridendo sotto i baffi',a:card('#e8dcff',`<rect y="108" width="200" height="32" fill="#e5806a"/><path d="M0 118 h200 M0 130 h200" stroke="#fff" stroke-width="2.5"/><g transform="translate(-4 0)"><path d="M76 82 l-18 30 M88 86 l-4 32 M122 86 l10 30 M132 80 l22 26" stroke="#fff" stroke-width="9" stroke-linecap="round"/><ellipse cx="104" cy="74" rx="38" ry="20" fill="#fff"/><path d="M126 70 L140 34 L160 38 L172 52 L162 60 L150 54 L142 82Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M148 34 L160 6 L158 38Z" fill="#ffc531" stroke="#e3a400" stroke-width="1.5"/><path d="M142 32 q-22 8 -20 38 q8 -4 12 -14 q8 -10 8 -24z" fill="#ff7aa8"/><path d="M68 66 q-26 -6 -36 14 q20 -2 36 4z" fill="#8e63d2"/><circle cx="154" cy="45" r="2.6" fill="#1f2a44"/></g>${sparkle(28,34,.7)}${sparkle(84,28,.6)}`)},
+];
+const caseEnd=(st,h,p,mi,again)=>{st.innerHTML=`<div class="hello"><div class="bigmascot">${ROBOT_SVG}</div><div class="card"><h2>${h}</h2>${mi>=0?medalSVG(MEDALS[mi],true,90):''}<p>${p}</p><button class="btn" id="again">Rigioca</button></div></div>`;$('#again',st).onclick=again};
+const dotsOf=(n,i)=>`<div class="dots" aria-hidden="true">${Array.from({length:n},(_,j)=>`<i class="${j<i?'ok':j===i?'on':''}"></i>`).join('')}</div>`;
+function t4Sort(st){
+  let ni=0;
+  const show=()=>{const N=NEWS[ni];
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(N.t)}">${N.a}</svg><div class="cap">${esc(N.t)}</div><div class="who">${esc(N.by)}</div>${dotsOf(NEWS.length,ni)}</div>
+      <div class="ask" id="ask"><h3>In quale scatola va?</h3><div class="opts bins">${Object.entries(BINS).map(([k,b])=>`<button class="opt" data-k="${k}">${b.i}${b.t}</button>`).join('')}</div></div></div>`;
+    sayc(ni?'V0A':'V01');
+    let lock=false;
+    $$('#ask .opt',st).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;const k=b.dataset.k;
+      if(k!==N.b){b.classList.add('wrong');sayc(N.b==='vero'?'V0T':k==='vero'?'V0F':N.b==='sbagliato'?'V0S':'V0I');return}
+      lock=true;b.classList.add('right');sayc(N.k);
+      const n=document.createElement('button');n.className='btn violet';n.textContent=ni<NEWS.length-1?'Prossima notizia':'Finito!';$('#ask',st).appendChild(n);n.scrollIntoView({block:'nearest'});
+      n.onclick=()=>{ni++;if(ni<NEWS.length)show();else{caseEnd(st,'Notizie in ordine!','Strano non vuol dire falso, e normale non vuol dire vero. Per saperlo, si controlla.',-1,()=>{ni=0;show()});sayc('V99');confetti()}}})};
+  show();
+}
+/* 4d · ti fidi? */
+const CASES=[
+  {t:'«Domani a scuola si mangia solo gelato!»',an:['Un bambino al parco','Gliel\'ha detto un amico, che l\'ha sentito da un altro','No: la maestra dice che non è vero'],ok:{no:'W1'},
+   a:card('#ffd6e5',`<ellipse cx="100" cy="116" rx="70" ry="12" fill="#fff" stroke="#e3b8c8" stroke-width="3"/><path d="M52 78 h96 q-4 38 -48 38 q-44 0 -48 -38z" fill="#8e63d2"/><circle cx="76" cy="62" r="22" fill="#fff4d6"/><circle cx="124" cy="62" r="22" fill="#8b5a3c"/><circle cx="100" cy="46" r="24" fill="#ff8fb3"/><circle cx="100" cy="20" r="7" fill="#e5484d"/>`)},
+  {t:'«Domenica c\'è una festa in biblioteca!»',an:['La bibliotecaria','La sta organizzando lei','Sì: c\'è anche il cartello sulla porta'],ok:{si:'W2'},
+   a:card('#fff1c7',`<path d="M24 52 L100 14 L176 52Z" fill="#e5484d"/><rect x="34" y="52" width="132" height="74" fill="#fff"/><text x="100" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#4b3bb8">BIBLIOTECA</text><rect x="86" y="80" width="28" height="46" fill="#a0683a"/>${[['44','#2f8fe0'],['53','#ffc531'],['62','#2fa36b'],['71','#e5484d'],['120','#8e63d2'],['129','#2fa36b'],['138','#ff8a3d'],['147','#2f8fe0']].map(([x,c],i)=>`<rect x="${x}" y="${84+i%3*3}" width="8" height="${34-i%3*3}" fill="${c}"/>`).join('')}<rect x="38" y="118" width="46" height="4" fill="#8a5a30"/><rect x="116" y="118" width="46" height="4" fill="#8a5a30"/><rect y="126" width="200" height="14" fill="#8fd07a"/><ellipse cx="24" cy="86" rx="9" ry="11" fill="#ff7aa8"/><ellipse cx="180" cy="82" rx="9" ry="11" fill="#2f8fe0"/><path d="M24 97 v29 M180 93 v33" stroke="#8f98ad" stroke-width="1.6"/>`)},
+  {t:'«Sotto il parco c\'è il tesoro dei pirati!»',an:['Un video, ma non si sa di chi','Non lo dice','Non lo so: nessuno ne ha mai parlato'],ok:{boh:'W3',no:'W4'},
+   a:card('#cfeaff',`<rect y="60" width="200" height="80" fill="#a0683a"/><rect y="52" width="200" height="14" fill="#6fbf5a"/><g transform="translate(100 104)"><rect x="-36" y="-10" width="72" height="34" rx="4" fill="#d98a3a" stroke="#5a3214" stroke-width="3"/><path d="M-36 -10 q0 -24 36 -24 q36 0 36 24z" fill="#e8a04a" stroke="#5a3214" stroke-width="3"/><rect x="-7" y="-14" width="14" height="16" rx="3" fill="#ffe066" stroke="#5a3214" stroke-width="2"/></g><text x="100" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#e5484d">?</text>${sparkle(48,96,.6)}${sparkle(152,92,.6)}`)},
+];
+function t4Check(st){
+  let ci=0;
+  const show=()=>{const C=CASES[ci],open=new Set();
+    st.innerHTML=`<div class="game"><div class="pic"><svg viewBox="0 0 200 140" role="img" aria-label="${esc(C.t)}">${C.a}</svg><div class="cap">${esc(C.t)}</div>${dotsOf(CASES.length,ci)}</div>
+      <div class="ask" id="ask"><div class="opts chk3">${Q3.map((q,i)=>`<button class="opt" data-i="${i}">${esc(q.t)}</button>`).join('')}</div><div class="verd" id="verd"></div></div></div>`;
+    sayc(ci?'W0A':'W01');
+    $$('.chk3 .opt',st).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(open.has(i))return;open.add(i);b.classList.add('done');b.innerHTML=`${esc(Q3[i].t)}<small>${esc(C.an[i])}</small>`;
+      say(`<b>${esc(Q3[i].t)}</b> ${esc(C.an[i])}.${open.size===3?' '+line('W0D'):''}`);if(open.size===3)verdict()});
+    const verdict=()=>{const v=$('#verd',st);let lock=false;
+      v.innerHTML=[['si','Mi fido'],['no','Non mi fido'],['boh','Non lo so ancora']].map(([k,t])=>`<button class="opt" data-k="${k}">${t}</button>`).join('');v.scrollIntoView({block:'nearest'});
+      $$('.opt',v).forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('wrong'))return;const w=C.ok[b.dataset.k];
+        if(!w){b.classList.add('wrong');sayc('W0N');return}
+        lock=true;b.classList.add('right');sayc(w);
+        const n=document.createElement('button');n.className='btn violet';n.textContent=ci<CASES.length-1?'Prossima notizia':'Finito!';$('#ask',st).appendChild(n);n.scrollIntoView({block:'nearest'});
+        n.onclick=()=>{ci++;if(ci<CASES.length)show();else{caseEnd(st,'Caso risolto!','Prima controllo, poi ci credo. E solo dopo lo racconto agli altri.',3,()=>{ci=0;show()});sayc('W99');medal('vero');confetti()}}})}};
+  show();
+}
+const t4Together=st=>together(st,{id:'t4',k1:'X01',k2:'X02',title:'Missione: il telefono senza fili',
+  text:'Mettetevi in fila. Il primo sussurra una frase all\'orecchio del secondo, il secondo al terzo, e così via. L\'ultimo la dice a voce alta! Se siete solo in due, telefonate ai nonni o agli zii.',
+  todo:['Una frase corta e facile','Una frase lunga con un numero, un colore e un animale','Scrivete la frase dell\'inizio e quella della fine: cosa è cambiato?','Dite tre cose strane a testa: gli altri indovinano se sono vere o inventate','Scegliete una cosa che non sapete e controllatela insieme su un libro'],
+  week:'Ti è mai capitato di credere a una cosa che poi non era vera? Come l\'hai scoperto?',
+  adult:'Nel telefono senza fili nessuno dice bugie, eppure la frase cambia: è così che nascono tante notizie sbagliate. Dite spesso anche voi «non lo so, controlliamo»: è la frase più utile di tutta la tappa. Con le notizie vere del telegiornale non serve cominciare ora.',
+  next:'Prossima tappa: com\'è fatta un\'intelligenza artificiale.'});
+
