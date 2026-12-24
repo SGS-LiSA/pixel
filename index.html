@@ -571,7 +571,7 @@ const FUNNY=/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|nonn/i;
 function voiceScore(v){const n=v.name||'';let s=0;
   if(/premium/i.test(n))s+=30;else if(/enhanced|avanzat|migliorat|neural|natural|online/i.test(n))s+=20;else if(/google/i.test(n))s+=12;
   if(/federica|alice|emma|paola|elsa|isabella|luca/i.test(n))s+=3;if(FUNNY.test(n))s-=40;return s}
-function itVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith('it'))
+function itVoices(){try{return speechSynthesis.getVoices().filter(v=>v&&v.name&&v.lang&&v.lang.toLowerCase().replace('_','-').startsWith('it'))
   .sort((a,b)=>voiceScore(b)-voiceScore(a))}catch(e){return []}}
 function pickVoice(){const vs=itVoices();return vs.find(v=>v.name===S.voiceName)||vs[0]||null}
 function speak(html){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(toSpeech(html));u.lang='it-IT';
@@ -1101,7 +1101,16 @@ $('#prev').onclick=()=>{const ci=chIndex();if(S.step>0)go(ci,S.step-1);else if(c
 /* avvio */
 $('#brand').innerHTML=`${ROBOT_SVG}<h1>Detective digitali</h1>`;
 mascotEl.innerHTML=ROBOT_SVG;
-if(canSpeak){
+$('#resetBtn').onclick=()=>{if($('.confirm',stage))return;const c=document.createElement('div');c.className='confirm';
+  c.innerHTML=`<div class="confirm-box" role="dialog" aria-label="Ricominciare da capo?"><h2>Ricominciare da capo?</h2>
+    <p>Si cancellano il nome, le medaglie e le missioni spuntate. Si riparte dalla prima pagina.</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="rNo">No, continua</button><button class="btn primary" id="rYes">Sì, ricomincia</button></div></div>`;
+  stage.appendChild(c);$('#rNo').onclick=()=>c.remove();
+  $('#rYes').onclick=()=>{Object.assign(S,{name:'',cid:'ciao',step:0,medals:{},hunt:{}});save();renderMedals();go(0,0)}};
+renderMedals();
+go(chIndex(),S.step);
+/* la voce per ultima: se l'iPad non la offre bene, i giochi vanno lo stesso */
+if(canSpeak)try{
   const vb=$('#voiceBtn'),ls=$('#listen');vb.hidden=false;ls.hidden=false;ls.innerHTML=SPEAKER;
   const upd=()=>{vb.innerHTML=`${SPEAKER}<span>Voce ${S.voice?'sì':'no'}</span>`;vb.setAttribute('aria-pressed',S.voice?'true':'false')};
   vb.onclick=()=>{S.voice=!S.voice;save();upd();if(S.voice)speak(lastSay);else stopSpeak()};
@@ -1112,18 +1121,10 @@ if(canSpeak){
     sel.innerHTML=vs.map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(v.name.replace(/\s*\(.*\)$/,''))}${voiceScore(v)>=20?' ★':''}</option>`).join('');sel.hidden=false};
   sel.onchange=()=>{S.voiceName=sel.value;save();speak(lastSay)};
   try{speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
-  fill();setTimeout(fill,800);
-}
-$('#resetBtn').onclick=()=>{if($('.confirm',stage))return;const c=document.createElement('div');c.className='confirm';
-  c.innerHTML=`<div class="confirm-box" role="dialog" aria-label="Ricominciare da capo?"><h2>Ricominciare da capo?</h2>
-    <p>Si cancellano il nome, le medaglie e le missioni spuntate. Si riparte dalla prima pagina.</p>
-    <div class="row" style="justify-content:center"><button class="btn" id="rNo">No, continua</button><button class="btn primary" id="rYes">Sì, ricomincia</button></div></div>`;
-  stage.appendChild(c);$('#rNo').onclick=()=>c.remove();
-  $('#rYes').onclick=()=>{Object.assign(S,{name:'',cid:'ciao',step:0,medals:{},hunt:{}});save();renderMedals();go(0,0)}};
-renderMedals();
-go(chIndex(),S.step);
+  fill();setTimeout(()=>{try{fill()}catch(e){}},800);
+}catch(e){console.warn('voce',e)}
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});/* se l'avvio era fallito, riparte da solo con la versione nuova */navigator.serviceWorker.addEventListener('controllerchange',()=>{if(document.querySelector('.aiuto'))location.reload()})}</script>
 </body>
 </html>
