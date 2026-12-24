@@ -227,6 +227,7 @@ h2,h3{font-family:var(--fd);font-weight:600;text-wrap:balance;margin:0}
 @media (max-width:560px){.toys,.qcards.three{grid-template-columns:minmax(0,1fr)}.toy svg{max-width:130px}.qcards.three .qcard{min-height:120px}}
 .retouch.spot{justify-content:safe center}.retouch.spot .pair{flex:none}.retouch.spot .side svg{max-width:min(380px,36vh)}
 .hot:focus{outline:none}.hot:focus-visible .ring{display:inline}
+.ver{font-size:14px;color:var(--ink2)}
 .aiuto{margin:auto;padding:24px;max-width:620px;opacity:0;animation:svela .3s 1.5s forwards}.aiuto h2{color:var(--main2);font-size:1.7rem}.aiuto li{margin:8px 0}@keyframes svela{to{opacity:1}}
 #guasto{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#1f2a44;color:#fff;border-radius:14px;padding:12px 16px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;
@@ -286,7 +287,7 @@ h2,h3{font-family:var(--fd);font-weight:600;text-wrap:balance;margin:0}
     <div class="tools">
       <div class="medals" id="medals" aria-label="Medaglie"></div>
       <button class="iconbtn" id="voiceBtn" aria-pressed="false" hidden></button>
-      <button class="iconbtn" id="resetBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ricomincia</span></button>
+      <button class="iconbtn" id="resetBtn"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 3v5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Ricomincia</span></button><span class="ver">versione 5</span>
     </div>
   </header>
   <main class="stage" id="stage"><div class="aiuto"><h2>Pixel dorme ancora</h2>

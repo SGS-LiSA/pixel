@@ -1,8 +1,11 @@
-/* Salva l'app sull'iPad: dopo la prima apertura funziona senza internet.
-   Se internet c'è, scarica in silenzio la versione nuova, che si vede alla riapertura. */
-const CACHE='pixel-816a110d';
+/* Con internet apre sempre la versione più nuova; senza internet (o se la rete è lenta) usa la copia salvata. */
+const CACHE='pixel-2d8a55ce';
 const FILES=['./','manifest.webmanifest','icona-180.png','icona-192.png','icona-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pixel-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  e.respondWith(caches.open(CACHE).then(async c=>(await c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true}))||fetch(e.request)))});
+  if(e.request.mode!=='navigate'){e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));return}
+  const rete=fetch('./',{cache:'no-cache'}).then(async r=>{if(!r.ok)throw new Error('rete');const c=await caches.open(CACHE);await c.put('./',r.clone());return r});
+  const salvata=()=>caches.match('./');
+  e.respondWith(Promise.race([rete,new Promise(ok=>setTimeout(ok,4000))]).then(r=>r||salvata()).catch(salvata).then(r=>r||rete));
+  e.waitUntil(rete.catch(()=>{}));});

@@ -14,4 +14,4 @@ Il nome e le medaglie restano solo sull'iPad.
 
 ## Per chi modifica i file
 
-A ogni modifica di `index.html` va cambiato il nome in `CACHE` dentro `sw.js`, altrimenti gli iPad continuano a mostrare la versione salvata.
+Con internet l'app apre sempre l'ultima versione pubblicata; senza internet usa la copia salvata. A ogni modifica di `index.html` vanno cambiati il numero in «versione» e il nome in `CACHE` dentro `sw.js`.
